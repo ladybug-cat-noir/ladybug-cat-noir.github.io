@@ -842,7 +842,7 @@ body.intro-lock{overflow:hidden}
       <circle cx="200" cy="20" r="8" fill="#15151c"/><circle cx="120" cy="180" r="7" fill="#15151c"/>
     </svg>
     <h2>استوديو تلبيس <span class="mdu-r">ميراكولوس</span> 🐞</h2>
-    <p>١٩ شخصية من الموسم السادس • إطلالات جاهزة بصور مولّدة بأسلوب المسلسل • بدّلوا الإطلالات والأزياء والتسريحات والأقنعة والخلفيات</p>
+    <p>١٩ شخصية من الموسم السادس • إطلالات جاهزة بصور مولّدة بأسلوب المسلسل • بدّلوا الإطلالات والخلفيات ولمسة الألوان</p>
     <div class="mdu-entry-faces" id="mduEntryFaces"></div>
     <span class="mdu-open-btn">✦ افتح الاستوديو ✦</span>
     <div class="mdu-burst" id="mduBurst"></div>
@@ -1480,18 +1480,26 @@ function buildSVG(st,opt){
 /* ================================================================
    7) الحالة والواجهة وردود الفعل — نظام الصور (AI) مع رسم احتياطي
    ----------------------------------------------------------------
-   أصول الصور المتوقعة داخل مجلد ai-assets/ بجانب الصفحة المضيفة:
+   أصول الصور داخل مجلد ai-assets/ بجانب الصفحة المضيفة:
      ai-assets/char-<charId>.jpg          بورتريه الشخصية الأساسي
-     ai-assets/look-<charId>-<n>.jpg      الإطلالة الجاهزة رقم n (١..٤)
-     ai-assets/hair-<hairId>.jpg          مصغّرة تسريحة
-     ai-assets/outfit-<outfitId>.jpg      مصغّرة زي
-     ai-assets/mask-<maskId>.jpg          مصغّرة قناع
-   ترتيب الإطلالات لكل شخصية: ١..٣ = أزياؤها المميزة الثلاثة بترتيب
-   قائمة OUTFITS وبتسريحتها الافتراضية، و٤ = أول زي مميز بتسريحة
-   بديلة (ALT_HAIR). عند غياب أي صورة يعود العرض تلقائياً إلى
-   محرك الرسم البرمجي (SVG) لنفس الاختيار فلا ينكسر أي شيء.
+     ai-assets/look-<charId>-<n>.jpg      الإطلالة الجاهزة رقم n
+     ai-assets/thumbs/<نفس الاسم>         نسخة مصغّرة (240px) للمعرض والقوائم
+     ai-assets/mid/<نفس الاسم>            نسخة متوسطة (640px) للمسرح
+   نظام الإطلالات هو نظام الأزياء الوحيد: الإطلالة ١ هي البورتريه
+   الأساسي char-<charId>.jpg، والإطلالات التالية look-<charId>-<n>.jpg
+   (نفس ترتيب looksFor: أزياء الشخصية المميزة ثم تسريحة بديلة).
+   لا تُعرض إلا الإطلالات ذات الصور المولّدة فعلياً (LOOK_COUNT) —
+   لا خيارات وهمية — واختيار إطلالة لا يُفعّل الرسم البرمجي أبداً؛
+   الرسم (SVG) يظهر فقط تلقائياً عند فشل تحميل صورة الإطلالة نفسها
+   (سلسلة الاحتياط: mid ← الأصلية ← الرسم).
 ================================================================ */
 const ASSETS="ai-assets/";
+const A_THUMB=ASSETS+"thumbs/", A_MID=ASSETS+"mid/";
+/* عدد الإطلالات المولّدة فعلياً لكل شخصية (الإطلالة ١ = البورتريه الأساسي).
+   أي شخصية غير مذكورة لها إطلالة واحدة فقط، فلا تظهر خيارات بلا صورة حقيقية. */
+const LOOK_COUNT={ladybug:4};
+function lookFileName(charId,i){ return i===0 ? "char-"+charId+".jpg" : "look-"+charId+"-"+(i+1)+".jpg"; }
+function availLooks(ch){ return looksFor(ch).slice(0, LOOK_COUNT[ch.id]||1); }
 const FILTERS=[
   {id:"none", name:"طبيعي", css:"none"},
   {id:"vivid",name:"زاهي",  css:"saturate(1.35) contrast(1.06)"},
@@ -1527,6 +1535,8 @@ let S0=null, curExpr="smile", reactTimer=null;
 ROOT.addEventListener("error",e=>{
   const t=e.target;
   if(t&&t.tagName==="IMG"&&t.hasAttribute("data-fb")){
+    const full=t.getAttribute("data-full");
+    if(full&&t.getAttribute("src")!==full){ t.removeAttribute("data-full"); t.src=full; return; }
     const w=t.closest(".mdu-fbwrap"); if(w) w.classList.add("mdu-noimg");
   }
 },true);
@@ -1535,32 +1545,27 @@ function defState(ch){
   const o=OUTFIT_BY_ID[ch.outfit];
   return {char:ch.id,charObj:ch,skin:SKINS[ch.skin],eyes:ch.eyes,hair:ch.hair,hairColor:ch.hairColor,
     tip:ch.tip,outfit:ch.outfit,outfitObj:o,P:o.p,S:o.s,mask:ch.mask,acc:ch.acc.slice(),bg:"paris",
-    looks:looksFor(ch),lookIdx:0,mode:"img",filter:"none",imgFailed:{}};
+    looks:availLooks(ch),lookIdx:0,mode:"img",filter:"none",imgFailed:{}};
 }
 function syncLook(){
   const l=S0.looks[S0.lookIdx]; if(!l) return;
   const o=OUTFIT_BY_ID[l.outfit]; if(!o) return;
   S0.outfit=l.outfit; S0.outfitObj=o; S0.P=o.p; S0.S=o.s; S0.hair=l.hair; S0.mask=S0.charObj.mask;
 }
-/* العودة لوضع الصور متى طابق التخصيص الحالي الإطلالة المختارة تماماً */
-function maybeImg(){
-  const l=S0.looks[S0.lookIdx]; if(!l||S0.imgFailed[S0.lookIdx]) return;
-  if(S0.outfit===l.outfit&&S0.hair===l.hair&&S0.mask===S0.charObj.mask&&sameSet(S0.acc,S0.charObj.acc)) S0.mode="img";
-}
 function renderStage(){
   if(S0.mode==="img"&&S0.looks[S0.lookIdx]){
-    const src=ASSETS+"look-"+S0.char+"-"+(S0.lookIdx+1)+".jpg";
+    const fn=lookFileName(S0.char,S0.lookIdx);
     charWrap.innerHTML=
       `<svg class="mdu-bgstage" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${renderBackground(S0.bg)}<ellipse cx="200" cy="500" rx="100" ry="14" fill="#2a0a1e" opacity=".16"/></svg>`+
-      `<img class="mdu-portrait" src="${src}" alt="${S0.charObj.ar}" draggable="false" style="filter:${filterCss()}">`;
+      `<img class="mdu-portrait" src="${A_MID+fn}" alt="${S0.charObj.ar}" draggable="false" style="filter:${filterCss()}">`;
     const img=charWrap.querySelector("img");
     if(img){
-      img.addEventListener("error",()=>{
+      const fail=()=>{
+        if(img.getAttribute("src")!==ASSETS+fn){ img.src=ASSETS+fn; return; }
         if(S0&&S0.mode==="img"){ S0.imgFailed[S0.lookIdx]=true; S0.mode="svg"; renderStage(); renderPanel(); }
-      });
-      if(img.complete&&img.naturalWidth===0&&!S0.imgFailed[S0.lookIdx]){
-        S0.imgFailed[S0.lookIdx]=true; S0.mode="svg"; renderStage(); renderPanel(); return;
-      }
+      };
+      img.addEventListener("error",fail);
+      if(img.complete&&img.naturalWidth===0&&!S0.imgFailed[S0.lookIdx]){ fail(); if(S0.mode==="svg") return; }
     }
     return;
   }
@@ -1570,10 +1575,10 @@ function renderStage(){
 }
 
 function chip(k,v,label,sel,star){return `<button type="button" class="mdu-chip${sel?" mdu-sel":""}${star?" mdu-star":""}" data-k="${k}" data-v="${v}">${label}</button>`}
-function tcard(k,v,name,imgSrc,sel,cls){
+function tcard(k,v,name,imgSrc,sel,cls,fullSrc){
   const ph=(name||"✦").trim().charAt(0)||"✦";
   const wrap=imgSrc
-    ? `<span class="mdu-fbwrap mdu-timgwrap ${cls||""}"><img data-fb src="${imgSrc}" alt="" loading="lazy"><span class="mdu-tph">${ph}</span></span>`
+    ? `<span class="mdu-fbwrap mdu-timgwrap ${cls||""}"><img data-fb${fullSrc?` data-full="${fullSrc}"`:""} src="${imgSrc}" alt="" loading="lazy"><span class="mdu-tph">${ph}</span></span>`
     : `<span class="mdu-fbwrap mdu-timgwrap mdu-noimg ${cls||""}"><span class="mdu-tph">${ph}</span></span>`;
   return `<button type="button" class="mdu-tcard${sel?" mdu-sel":""}" data-k="${k}" data-v="${v}">${wrap}<span class="mdu-tname">${name}</span></button>`;
 }
@@ -1581,18 +1586,11 @@ function tcard(k,v,name,imgSrc,sel,cls){
 function renderPanel(){
   const ch=S0.charObj;
   let h="";
-  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>الشخصية</h3><div class="mdu-chargrid">${CHARACTERS.map(c=>tcard("char",c.id,c.ar,ASSETS+"char-"+c.id+".jpg",S0.char===c.id,"mdu-tport")).join("")}</div></div>`;
-  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>الإطلالات الجاهزة — ${ch.ar}</h3><div class="mdu-lookgrid">${S0.looks.map((l,i)=>tcard("look",i,l.name,ASSETS+"look-"+S0.char+"-"+(i+1)+".jpg",S0.lookIdx===i,"mdu-tlook")).join("")}</div>`;
-  if(S0.mode==="svg") h+=`<p class="mdu-mode-note">وضع الرسم الاحتياطي: الصورة الجاهزة لهذا الاختيار غير متوفرة بعد (أو فعّلتَ تخصيصاً حراً)، فتُعرض الشخصية بالرسم البرمجي. اختر أي «إطلالة جاهزة» للعودة إلى الصور.</p>`;
+  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>الشخصية</h3><div class="mdu-chargrid">${CHARACTERS.map(c=>tcard("char",c.id,c.ar,A_THUMB+"char-"+c.id+".jpg",S0.char===c.id,"mdu-tport",ASSETS+"char-"+c.id+".jpg")).join("")}</div></div>`;
+  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>الزي — إطلالات ${ch.ar} الجاهزة</h3><div class="mdu-lookgrid">${S0.looks.map((l,i)=>{const fn=lookFileName(S0.char,i);return tcard("look",i,l.name,A_THUMB+fn,S0.lookIdx===i,"mdu-tlook",ASSETS+fn)}).join("")}</div>`;
+  if(S0.mode==="svg") h+=`<p class="mdu-mode-note">صورة هذه الإطلالة لم تُحمَّل، فتُعرض الشخصية بالرسم الاحتياطي مؤقتاً.</p>`;
   h+=`</div>`;
-  const mine=OUTFITS.filter(o=>o.owner===S0.char), rest=OUTFITS.filter(o=>o.owner!==S0.char);
-  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>الزي</h3><h4>أزياء ${ch.ar} المميزة</h4><div class="mdu-tgrid">${mine.map(o=>tcard("outfit",o.id,o.name,ASSETS+"outfit-"+o.id+".jpg",S0.outfit===o.id)).join("")}</div>`;
-  h+=`<h4>كل الأزياء — امزج وطابق بين الشخصيات</h4><div class="mdu-tgrid">${rest.map(o=>tcard("outfit",o.id,o.name,ASSETS+"outfit-"+o.id+".jpg",S0.outfit===o.id)).join("")}</div></div>`;
-  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>تسريحة الشعر</h3><h4>تسريحات بنات</h4><div class="mdu-tgrid">${HAIRSTYLES.filter(x=>x.grp==="g").map(x=>tcard("hair",x.id,x.name,ASSETS+"hair-"+x.id+".jpg",S0.hair===x.id)).join("")}</div>`;
-  h+=`<h4>تسريحات أولاد</h4><div class="mdu-tgrid">${HAIRSTYLES.filter(x=>x.grp==="b").map(x=>tcard("hair",x.id,x.name,ASSETS+"hair-"+x.id+".jpg",S0.hair===x.id)).join("")}</div></div>`;
-  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>القناع والإكسسوارات</h3><div class="mdu-tgrid">${MASKS.map(m=>tcard("mask",m.id,m.name,m.id==="none"?null:ASSETS+"mask-"+m.id+".jpg",S0.mask===m.id)).join("")}</div>`;
-  h+=`<h4>إكسسوارات إضافية</h4><div class="mdu-chips">${ACCESSORIES.map(a=>chip("acc",a.id,a.name,S0.acc.includes(a.id))).join("")}</div></div>`;
-  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>لمسة لونية للصورة</h3><div class="mdu-chips">${FILTERS.map(f=>chip("filter",f.id,f.name,S0.filter===f.id)).join("")}</div><p class="mdu-note">فلاتر لونية خفيفة تُطبَّق على الصورة — الألوان الدقيقة للبشرة والعيون والشعر محفوظة داخل كل إطلالة مرسومة.</p></div>`;
+  h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>لمسة لونية للصورة</h3><div class="mdu-chips">${FILTERS.map(f=>chip("filter",f.id,f.name,S0.filter===f.id)).join("")}</div><p class="mdu-note">فلاتر لونية خفيفة تُطبَّق على الصورة — الألوان الدقيقة للبشرة والعيون والشعر محفوظة داخل كل إطلالة مولّدة.</p></div>`;
   h+=`<div class="mdu-sec"><h3><span class="mdu-dot"></span>الخلفية</h3><div class="mdu-chips">${BACKGROUNDS.map(b=>chip("bg",b.id,b.name,S0.bg===b.id)).join("")}</div></div>`;
   panel.innerHTML=h;
 }
@@ -1609,21 +1607,7 @@ panel.addEventListener("click",e=>{
   const el=e.target.closest("[data-k]"); if(!el||!S0) return;
   const k=el.dataset.k, v=el.dataset.v;
   if(k==="char"){ loadChar(v,true); return; }
-  if(k==="look"){ S0.lookIdx=parseInt(v,10)||0; S0.mode="img"; syncLook(); react("outfit"); }
-  else if(k==="outfit"){
-    const li=S0.looks.findIndex(l=>l.outfit===v);
-    if(li>=0){ S0.lookIdx=li; S0.mode="img"; syncLook(); }
-    else { const o=OUTFIT_BY_ID[v]; S0.outfit=v; S0.outfitObj=o; S0.P=o.p; S0.S=o.s; S0.mode="svg"; }
-    react("outfit");
-  }
-  else if(k==="hair"){
-    const li=S0.looks.findIndex(l=>l.hair===v);
-    if(li>=0&&li!==S0.lookIdx){ S0.lookIdx=li; S0.mode="img"; syncLook(); }
-    else if(li<0){ S0.hair=v; S0.mode="svg"; }
-    react("hair");
-  }
-  else if(k==="mask"){ S0.mask=v; if(v!==S0.charObj.mask) S0.mode="svg"; else maybeImg(); react("acc"); }
-  else if(k==="acc"){ const i=S0.acc.indexOf(v); if(i>=0)S0.acc.splice(i,1); else S0.acc.push(v); if(!sameSet(S0.acc,S0.charObj.acc)) S0.mode="svg"; else maybeImg(); react("acc"); }
+  if(k==="look"){ S0.lookIdx=parseInt(v,10)||0; if(!S0.imgFailed[S0.lookIdx]) S0.mode="img"; syncLook(); react("outfit"); }
   else if(k==="filter"){ S0.filter=v; react("color"); }
   else if(k==="bg"){ S0.bg=v; react("bg"); }
   renderPanel();
@@ -1730,7 +1714,7 @@ function saveFallbackSVG(){
 $("mduSaveBtn").addEventListener("click",()=>{
   if(!S0) return;
   if(S0.mode!=="img"){ saveFallbackSVG(); return; }
-  const src=ASSETS+"look-"+S0.char+"-"+(S0.lookIdx+1)+".jpg";
+  const src=ASSETS+lookFileName(S0.char,S0.lookIdx);
   const bgSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="800" height="1040">${renderBackground(S0.bg)}</svg>`;
   const bgUrl=URL.createObjectURL(new Blob([bgSvg],{type:"image/svg+xml;charset=utf-8"}));
   const bgImg=new Image(), pImg=new Image();
@@ -1760,7 +1744,7 @@ $("mduSaveBtn").addEventListener("click",()=>{
 $("mduCharGrid").innerHTML=CHARACTERS.map(ch=>{
   const st=defState(ch);
   return `<button type="button" class="mdu-card" data-char="${ch.id}">
-    <span class="mdu-thumb mdu-fbwrap"><img class="mdu-cardimg" data-fb src="${ASSETS}char-${ch.id}.jpg" alt="${ch.ar}" loading="lazy"><span class="mdu-card-svg">${buildSVG(st,{idp:"g"+ch.id,viewBox:"112 18 176 232"})}</span></span>
+    <span class="mdu-thumb mdu-fbwrap"><img class="mdu-cardimg" data-fb data-full="${ASSETS}char-${ch.id}.jpg" src="${A_THUMB}char-${ch.id}.jpg" alt="${ch.ar}" loading="lazy"><span class="mdu-card-svg">${buildSVG(st,{idp:"g"+ch.id,viewBox:"112 18 176 232"})}</span></span>
     <span class="mdu-nm"><span class="mdu-ar">${ch.ar}</span><span class="mdu-en">${ch.en}</span><span class="mdu-tag">${ch.tag}</span></span>
   </button>`;
 }).join("");
@@ -1769,7 +1753,7 @@ $("mduCharGrid").addEventListener("click",e=>{
 });
 $("mduEntryFaces").innerHTML=["ladybug","catnoir","chrysalis"].map(id=>{
   const st=defState(CHAR_BY_ID[id]);
-  return `<span class="mdu-face mdu-fbwrap"><img class="mdu-faceimg" data-fb src="${ASSETS}char-${id}.jpg" alt=""><span class="mdu-card-svg">${buildSVG(st,{idp:"ef"+id,viewBox:"112 18 176 232"})}</span></span>`;
+  return `<span class="mdu-face mdu-fbwrap"><img class="mdu-faceimg" data-fb data-full="${ASSETS}char-${id}.jpg" src="${A_THUMB}char-${id}.jpg" alt=""><span class="mdu-card-svg">${buildSVG(st,{idp:"ef"+id,viewBox:"112 18 176 232"})}</span></span>`;
 }).join("");
 })();
 </script>
