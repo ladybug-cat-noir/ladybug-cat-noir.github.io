@@ -1497,7 +1497,7 @@ const ASSETS="ai-assets/";
 const A_THUMB=ASSETS+"thumbs/", A_MID=ASSETS+"mid/";
 /* عدد الإطلالات المولّدة فعلياً لكل شخصية (الإطلالة ١ = البورتريه الأساسي).
    أي شخصية غير مذكورة لها إطلالة واحدة فقط، فلا تظهر خيارات بلا صورة حقيقية. */
-const LOOK_COUNT={ladybug:4};
+const LOOK_COUNT={marinette:4,ladybug:4,adrien:4,catnoir:4,shadybug:4,clawnoir:4,alya:4,rena:4,nino:4,carapace:4,chloe:4,queenbee:4,felix:4,kagami:4,lila:4,nathalie:4,chrysalis:4,zoe:4,luka:4};
 function lookFileName(charId,i){ return i===0 ? "char-"+charId+".jpg" : "look-"+charId+"-"+(i+1)+".jpg"; }
 function availLooks(ch){ return looksFor(ch).slice(0, LOOK_COUNT[ch.id]||1); }
 const FILTERS=[
