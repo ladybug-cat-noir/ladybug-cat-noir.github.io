@@ -1236,6 +1236,28 @@ function aiSendText(text){
    if(S.tab==="ai")renderAll();
  });
 }
+function aiTranslatePrompt(prompt){
+ // FLUX understands English far better than Arabic: translate non-English prompts first.
+ if(!/[^\u0000-\u007F]/.test(prompt))return Promise.resolve(prompt);
+ if(typeof fetch==="undefined")return Promise.resolve(prompt);
+ var at=aiAbortTimer(30000);
+ var body={messages:[{role:"user",content:"Translate the following image description into English for an image-generation model. Reply with ONLY the English translation, no quotes, no explanation:\n\n"+prompt}]};
+ var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+ if(at.ctrl)opts.signal=at.ctrl.signal;
+ return fetch(AI_WORKER_URL+"/chat",opts).then(function(r){
+   if(at.timer)clearTimeout(at.timer);
+   if(!r.ok)throw new Error("http "+r.status);
+   return r.json();
+ }).then(function(j){
+   var out=j&&typeof j.reply==="string"?j.reply.trim():"";
+   out=out.split("\n")[0].replace(/^["']+|["']+$/g,"").trim();
+   if(!out||/[^\u0000-\u007F]/.test(out))throw new Error("bad translation");
+   return out;
+ }).catch(function(){
+   if(at.timer)clearTimeout(at.timer);
+   return prompt;
+ });
+}
 function aiImageSubmit(e){
  e.preventDefault();
  if(AI_BUSY)return;
@@ -1244,8 +1266,9 @@ function aiImageSubmit(e){
  if(!prompt)return;
  S.chat.push({role:"user",text:prompt});S.chat=S.chat.slice(-16);
  AI_BUSY=true;AI_BUSY_MODE="image";renderAll();
+ aiTranslatePrompt(prompt).then(function(finalPrompt){
  var at=aiAbortTimer(AI_TIMEOUT_MS);
- var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt})};
+ var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:finalPrompt})};
  if(at.ctrl)opts.signal=at.ctrl.signal;
  var failed=false;
  fetch(AI_WORKER_URL+"/image",opts).then(function(r){
@@ -1264,6 +1287,7 @@ function aiImageSubmit(e){
    AI_BUSY=false;
    S.chat=S.chat.slice(-16);
    if(S.tab==="ai")renderAll();
+ });
  });
 }
 
