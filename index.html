@@ -759,7 +759,7 @@ function renderChrome(){
  if(S.notice){n.hidden=false;document.getElementById("noticeText").textContent=S.notice;}else{n.hidden=true;}
 }
 function goTab(id){S.tab=id;renderAll();window.scrollTo({top:0,behavior:"smooth"});}
-function renderAll(){renderChrome();var app=document.getElementById("app");var html="";
+function renderAll(){renderChrome();if(S.tab==="characters")ensureCharVotes();var app=document.getElementById("app");var html="";
  if(S.tab==="home")html=viewHome();
  else if(S.tab==="episodes")html=viewEpisodes();
  else if(S.tab==="characters")html=viewCharacters();
@@ -923,7 +923,7 @@ function fbInit(){
 window.__fbSdkLoaded=function(){if(S.openComments!=null)mountComments();};
 setTimeout(function(){if(S.openComments!=null&&!FB.authReady&&typeof firebase==="undefined"){FB.err="sdk";FB.authReady=true;paintComments();}},15000);
 function commentsHtml(e){
- return '<div class="comments"><h4>'+esc(t("commentsTitle"))+'</h4><p class="cmt-note">'+esc(t("commentsNote"))+'</p><div class="fb-box" id="fb-'+e.id+'"><div class="fb-auth" id="fbAuth-'+e.id+'"></div><div id="fbList-'+e.id+'"><p class="fb-status">'+esc(t("commentsLoading"))+'</p></div><div id="fbForm-'+e.id+'"></div></div></div>';
+ return '<div class="comments"><h4>'+esc(t("commentsTitle"))+'</h4><div class="fb-box" id="fb-'+e.id+'"><div class="fb-auth" id="fbAuth-'+e.id+'"></div><div id="fbList-'+e.id+'"><p class="fb-status">'+esc(t("commentsLoading"))+'</p></div><div id="fbForm-'+e.id+'"></div></div></div>';
 }
 function mountComments(){
  var e=openEpisode();
@@ -1063,7 +1063,22 @@ function toggleComments(id){S.openComments=(S.openComments===id)?null:id;refresh
 
 /* ============ CHARACTERS ============ */
 function roleLabel(r){return r==="hero"?t("roleHero"):r==="villain"?t("roleVillain"):r==="kwami"?t("roleKwami"):t("roleAlly");}
-function voteCounts(id){var mv=S.myVote[id]||0;return{likes:mv===1?1:0,dislikes:mv===-1?1:0,my:mv};}
+/* ---- character votes: shared totals live in Firestore (charVotes); my own choice is kept on this device ---- */
+var CV={counts:{},started:false,ok:false};
+try{var _mv=localStorage.getItem("miraMyVotes");if(_mv){var _p=JSON.parse(_mv);if(_p&&typeof _p==="object")S.myVote=_p;}}catch(e){}
+function saveMyVotes(){try{localStorage.setItem("miraMyVotes",JSON.stringify(S.myVote));}catch(e){}}
+function ensureCharVotes(){
+ if(CV.started)return;CV.started=true;
+ if(!fbInit()||!FB.db){CV.started=false;return;}
+ try{
+  FB.db.collection("charVotes").onSnapshot(function(snap){
+   var m={};snap.forEach(function(d){var v=d.data()||{};m[d.id]={likes:v.likes|0,dislikes:v.dislikes|0};});
+   CV.counts=m;CV.ok=true;
+   if(S.tab==="characters")renderAll();
+  },function(err){CV.ok=false;});
+ }catch(e){CV.ok=false;}
+}
+function voteCounts(id){var mv=S.myVote[id]||0;if(CV.ok){var c=CV.counts[id];return{likes:c?c.likes:0,dislikes:c?c.dislikes:0,my:mv};}return{likes:mv===1?1:0,dislikes:mv===-1?1:0,my:mv};}
 function voteHtml(id,alias){
  var v=voteCounts(id);var total=v.likes+v.dislikes;var pct=total?Math.round(v.likes/total*100):null;
  var h='<div class="vote-box"><div class="vote-row">'
@@ -1072,7 +1087,22 @@ function voteHtml(id,alias){
  if(pct!==null)h+='<div class="love-meter"><div class="bar" role="img" aria-label="'+esc(t("loveMeter"))+": "+pct+'%"><i style="width:'+pct+'%"></i></div><p>'+esc(t("loveMeter"))+": "+pct+"% • "+total+" "+esc(t("votesWord"))+"</p></div>";
  return h+"</div>";
 }
-function castVote(ev,id,val){if(ev)ev.stopPropagation();S.myVote[id]=(S.myVote[id]===val)?0:val;if(S.tab==="characters")renderAll();var mr=document.getElementById("modalRoot");if(mr&&mr.innerHTML)renderModal(currentChar);}
+function castVote(ev,id,val){
+ if(ev)ev.stopPropagation();
+ var old=S.myVote[id]||0;var nw=(old===val)?0:val;S.myVote[id]=nw;saveMyVotes();
+ var dl=(nw===1?1:0)-(old===1?1:0),dd=(nw===-1?1:0)-(old===-1?1:0);
+ if(dl||dd){
+  ensureCharVotes();
+  if(fbInit()&&FB.db){
+   try{
+    var FV=firebase.firestore.FieldValue;
+    FB.db.collection("charVotes").doc(id).set({likes:FV.increment(dl),dislikes:FV.increment(dd)},{merge:true}).catch(function(){});
+   }catch(e){}
+  }
+ }
+ if(S.tab==="characters")renderAll();
+ var mr=document.getElementById("modalRoot");if(mr&&mr.innerHTML)renderModal(currentChar);
+}
 function charFiltered(){
  var q=S.charQuery.trim().toLowerCase(),qr=S.charQuery.trim();
  return DATA.characters.filter(function(c){
