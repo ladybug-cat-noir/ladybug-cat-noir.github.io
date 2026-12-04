@@ -1261,9 +1261,11 @@ function viewProfile(){
  if(FB.err){h+='<p class="fb-status">'+esc(t("commentsError"))+"</p></div>";return h;}
  if(!FB.authReady){h+='<p class="fb-status">'+esc(pzT("pfLoading"))+"</p></div>";return h;}
  if(!FB.user){
+  var outNote=pzT("pfQuizNone");
+  if(PZ.saved&&pzChar(PZ.saved.char))outNote=pzT("yourResult")+": "+pzAlias(pzChar(PZ.saved.char));
   h+='<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(pzT("pfSignTitle"))+'</h3><p class="sub">'+esc(pzT("pfSignSub"))+"</p>"
    +'<button type="button" class="google-btn" onclick="fbSignIn()">'+googleSvg()+"<span>"+esc(t("signInGoogle"))+"</span></button>"
-   +'<p class="cmt-note" style="margin-top:.8rem">'+esc(pzT("pfQuizNone"))+'</p><button type="button" class="mini-btn" onclick="goTab(\'more\')">'+esc(pzT("pfGoQuiz"))+"</button></div></div>";
+   +'<p class="cmt-note" style="margin-top:.8rem">'+esc(outNote)+'</p><button type="button" class="mini-btn" onclick="goTab(\'more\')">'+esc(pzT("pfGoQuiz"))+"</button></div></div>";
   return h;
  }
  var u=FB.user;
