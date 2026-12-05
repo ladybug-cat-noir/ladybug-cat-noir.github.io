@@ -675,6 +675,21 @@ body.intro-lock{overflow:hidden}
 .ak-pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin-top:.8rem;max-height:300px;overflow:auto}
 .ak-search{width:100%;box-sizing:border-box;margin-top:.8rem}
 
+/* ============ NEWSFEED: أخبار الحلقات القادمة ============ */
+.nf-meta{display:flex;align-items:center;gap:.55rem;margin-bottom:.45rem}
+.nf-tag{background:var(--gold);color:#17171f;border-radius:999px;padding:.14rem .6rem;font-size:.72rem;font-weight:900;letter-spacing:.02em}
+.nf-date{font-size:.75rem;font-weight:700;color:var(--dim)}
+.nf-ep{margin-top:1rem;padding:1rem}
+.nf-ep-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.nf-ep-head b{font-size:1.02rem}
+.nf-tw{overflow-x:auto}
+.nf-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:430px}
+.nf-table th{text-align:start;font-size:.72rem;color:var(--dim);font-weight:800;padding:.35rem .5rem;border-bottom:1px solid var(--border)}
+.nf-table td{padding:.5rem;border-bottom:1px solid var(--border);line-height:1.6}
+.nf-table tr:last-child td{border-bottom:0}
+.nf-ok{color:var(--accent-2);font-weight:800;white-space:nowrap}
+.nf-tba{color:var(--dim);font-weight:700}
+
 </style>
 </head>
 <body>
@@ -1375,55 +1390,205 @@ function akT(k){var d=AK_STR[S.lang]||AK_STR.en;var s=d[k];if(s==null)s=AK_STR.e
    hol miraculous holder, mai main, ali alive, par parent, aku akumatized, kno knows a secret identity,
    bou Bourgeois family, lov in love with Marinette or Adrien, gua guardian, mus musician, ric rich/famous family,
    blo blonde hair, red red/orange hair, che cheese lover, wvi kwami currently held by a villain,
-   tim time power, tel teleport power, ele elemental power, mis mischievous, emo emotion power, pro protection power.
+   tim time power, tel teleport power, ele elemental power, mis mischievous, emo emotion power, pro protection power,
+   frm akumatized villain FORM entry, sen sentimonster, rob robot/AI, spc specials character, kdm Kingdom member,
+   new debuted season 6-7, tea school staff/teacher, med media/TV, food food profession, art artist/creative,
+   ant history/antiquities/museums, spt athlete, kid young child, eld elderly, gpa grandparent,
+   dup Dupain-Cheng family, agf Agreste/Graham de Vanily family, sec police/security, tec tech/science,
+   fash fashion industry, gls glasses, pnk pink hair, gry grey/white hair, twn twin, ani animals,
+   ill illusion power, ven venom power, siz size/multiply power, cre creation power, des destruction power,
+   str super strength, obj object fetch/create power, dis disability.
    A missing key means false. */
 var AK_DB=[
-{id:"marinette",n:["مارينيت / الدعسوقة","Marinette / Ladybug"],img:"assets/img-0163.webp",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,kno:1,lov:1,gua:1}},
-{id:"adrien",n:["أدريان / القط الأسود","Adrien / Cat Noir"],img:"assets/img-0164.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1}},
-{id:"alya",n:["أليا / رينا روج","Alya / Rena Rouge"],img:"assets/img-0169.jpg",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1}},
+{id:"marinette",n:["مارينيت / الدعسوقة","Marinette / Ladybug"],img:"assets/img-0163.webp",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,kno:1,lov:1,gua:1,dup:1,cre:1,fash:1}},
+{id:"adrien",n:["أدريان / القط الأسود","Adrien / Cat Noir"],img:"assets/img-0164.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,des:1,agf:1,fash:1}},
+{id:"alya",n:["أليا / رينا روج","Alya / Rena Rouge"],img:"assets/img-0169.jpg",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,ill:1,gls:1}},
 {id:"nino",n:["نينو / كاراباس","Nino / Carapace"],img:"assets/img-0170.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,mus:1,pro:1}},
-{id:"chloe",n:["كلوي / كوين بي","Chloé / Queen Bee"],img:"assets/img-0171.jpg",tg:{fem:1,stu:1,her:1,vil:1,hol:1,mai:1,ali:1,aku:1,lov:1,bou:1,ric:1,blo:1}},
-{id:"kagami",n:["كاغامي / ريوكو","Kagami / Ryuko"],img:"assets/img-0173.jpg",tg:{fem:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,ric:1,ele:1}},
+{id:"chloe",n:["كلوي / كوين بي","Chloé / Queen Bee"],img:"assets/img-0171.jpg",tg:{fem:1,stu:1,her:1,vil:1,hol:1,mai:1,ali:1,aku:1,lov:1,bou:1,ric:1,blo:1,ven:1}},
+{id:"kagami",n:["كاغامي / ريوكو","Kagami / Ryuko"],img:"assets/img-0173.jpg",tg:{fem:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,ric:1,ele:1,spt:1}},
 {id:"luka",n:["لوكا / فايبريون","Luka / Viperion"],img:"assets/img-0172.jpg",tg:{her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,mus:1}},
-{id:"zoe",n:["زوي / فيسبيريا","Zoé / Vesperia"],img:"assets/img-0174.webp",tg:{fem:1,stu:1,her:1,hol:1,ali:1,bou:1,ric:1,blo:1}},
-{id:"sabrina",n:["سابرينا / مس هاوند","Sabrina / Miss Hound"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1}},
+{id:"zoe",n:["زوي / فيسبيريا","Zoé / Vesperia"],img:"assets/img-0174.webp",tg:{fem:1,stu:1,her:1,hol:1,ali:1,bou:1,ric:1,blo:1,ven:1}},
+{id:"sabrina",n:["سابرينا / مس هاوند","Sabrina / Miss Hound"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1,gls:1}},
 {id:"rose",n:["روز / بيجيلا","Rose / Pigella"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1,blo:1}},
-{id:"juleka",n:["جوليكا / النمرة البنفسجية","Juleka / Purple Tigress"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1}},
-{id:"mylene",n:["ميلين / بوليماوس","Mylène / Polymouse"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,blo:1}},
-{id:"ivan",n:["إيفان / مينوتوروكس","Ivan / Minotaurox"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mus:1}},
-{id:"kim",n:["كيم / الملك القرد","Kim / King Monkey"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mis:1}},
-{id:"max",n:["ماكس / بيغاسوس","Max / Pegasus"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,tel:1}},
-{id:"alix",n:["أليكس / بانيكس","Alix / Bunnyx"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1,tim:1}},
-{id:"nathaniel",n:["ناثانيال","Nathaniel"],img:null,tg:{stu:1,ali:1,aku:1,lov:1,red:1}},
-{id:"marc",n:["مارك","Marc"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1}},
-{id:"lila",n:["ليلا / كريساليس","Lila / Chrysalis"],img:"assets/img-0177.jpg",tg:{fem:1,stu:1,vil:1,hol:1,mai:1,ali:1,aku:1}},
-{id:"gabriel",n:["غابرييل / هوك موث","Gabriel / Hawk Moth"],img:"assets/img-0167.jpg",tg:{adu:1,vil:1,hol:1,mai:1,par:1,aku:1,kno:1,ric:1}},
-{id:"emilie",n:["إميلي أغريست","Emilie Agreste"],img:null,tg:{fem:1,adu:1,hol:1,par:1,ric:1,blo:1}},
-{id:"nathalie",n:["ناتالي / مايورا","Nathalie / Mayura"],img:"assets/img-0175.jpg",tg:{fem:1,adu:1,vil:1,hol:1,mai:1,ali:1,aku:1,red:1,emo:1}},
-{id:"tom",n:["توم دوبان","Tom Dupain"],img:null,tg:{adu:1,ali:1,par:1,aku:1}},
-{id:"sabine",n:["سابين تشينغ","Sabine Cheng"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1}},
+{id:"juleka",n:["جوليكا / النمرة البنفسجية","Juleka / Purple Tigress"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1,str:1}},
+{id:"mylene",n:["ميلين / بوليماوس","Mylène / Polymouse"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,blo:1,siz:1}},
+{id:"ivan",n:["إيفان / مينوتوروكس","Ivan / Minotaurox"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mus:1,pro:1}},
+{id:"kim",n:["كيم / الملك القرد","Kim / King Monkey"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mis:1,spt:1}},
+{id:"max",n:["ماكس / بيغاسوس","Max / Pegasus"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,tel:1,gls:1,tec:1}},
+{id:"alix",n:["أليكس / بانيكس","Alix / Bunnyx"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1,tim:1,spt:1}},
+{id:"nathaniel",n:["ناثانيال / كابريكيد","Nathaniel / Caprikid"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,lov:1,red:1,art:1,obj:1}},
+{id:"marc",n:["مارك / روستر بولد","Marc / Rooster Bold"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,art:1}},
+{id:"lila",n:["ليلا / سيريس — كريساليس","Lila / Cerise — Chrysalis"],img:"assets/img-0177.jpg",tg:{fem:1,stu:1,vil:1,hol:1,mai:1,ali:1,aku:1}},
+{id:"gabriel",n:["غابرييل / هوك موث","Gabriel / Hawk Moth"],img:"assets/img-0167.jpg",tg:{adu:1,vil:1,hol:1,mai:1,par:1,aku:1,kno:1,ric:1,agf:1,fash:1}},
+{id:"emilie",n:["إميلي أغريست","Emilie Agreste"],img:null,tg:{fem:1,adu:1,hol:1,par:1,ric:1,blo:1,agf:1}},
+{id:"nathalie",n:["ناتالي / مايورا","Nathalie / Mayura"],img:"assets/img-0175.jpg",tg:{fem:1,adu:1,vil:1,hol:1,mai:1,ali:1,aku:1,red:1,emo:1,gls:1}},
+{id:"tom",n:["توم دوبان","Tom Dupain"],img:null,tg:{adu:1,ali:1,par:1,aku:1,food:1,dup:1}},
+{id:"sabine",n:["سابين تشينغ","Sabine Cheng"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,dup:1}},
 {id:"andre",n:["أندريه بورجوا","André Bourgeois"],img:null,tg:{adu:1,ali:1,par:1,aku:1,bou:1,ric:1}},
-{id:"audrey",n:["أودري بورجوا","Audrey Bourgeois"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,bou:1,ric:1,blo:1}},
+{id:"audrey",n:["أودري بورجوا","Audrey Bourgeois"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,bou:1,ric:1,blo:1,fash:1}},
 {id:"jagged",n:["جاغد ستون","Jagged Stone"],img:null,tg:{adu:1,ali:1,par:1,aku:1,mus:1}},
-{id:"fu",n:["المعلم فو","Master Fu"],img:"assets/img-0178.png",tg:{adu:1,mai:1,ali:1,kno:1,gua:1}},
-{id:"suhan",n:["سو-هان","Su-Han"],img:null,tg:{adu:1,ali:1,kno:1,gua:1}},
-{id:"felix",n:["فيليكس / أرغوس","Felix / Argos"],img:null,tg:{vil:1,hol:1,mai:1,ali:1,kno:1,ric:1,blo:1,emo:1}},
-{id:"amelie",n:["أميلي غراهام دي فانيلي","Amelie Graham de Vanily"],img:null,tg:{fem:1,adu:1,ali:1,par:1,ric:1,blo:1}},
-{id:"roger",n:["روجر رينكومبريكس","Roger Raincomprix"],img:null,tg:{adu:1,ali:1,par:1,aku:1,blo:1}},
-{id:"ondine",n:["أوندين","Ondine"],img:null,tg:{fem:1,stu:1,ali:1}},
-{id:"mireille",n:["ميراي كاكيه","Mireille Caquet"],img:null,tg:{fem:1,ali:1}},
-{id:"tikki",n:["تيكي","Tikki"],img:"assets/img-0179.webp",tg:{kw:1,fem:1,mai:1,ali:1,kno:1}},
-{id:"plagg",n:["بلاغ","Plagg"],img:"assets/img-0180.webp",tg:{kw:1,mai:1,ali:1,kno:1,che:1,mis:1}},
+{id:"fu",n:["المعلم فو","Master Fu"],img:"assets/img-0178.png",tg:{adu:1,mai:1,ali:1,kno:1,gua:1,eld:1,gry:1}},
+{id:"suhan",n:["سو-هان","Su-Han"],img:null,tg:{adu:1,ali:1,kno:1,gua:1,eld:1,gry:1}},
+{id:"felix",n:["فيليكس / أرغوس","Felix / Argos"],img:null,tg:{vil:1,hol:1,mai:1,ali:1,kno:1,ric:1,blo:1,emo:1,agf:1}},
+{id:"amelie",n:["أميلي غراهام دي فانيلي","Amelie Graham de Vanily"],img:null,tg:{fem:1,adu:1,ali:1,par:1,ric:1,blo:1,agf:1}},
+{id:"roger",n:["روجر رينكومبريكس","Roger Raincomprix"],img:null,tg:{adu:1,ali:1,par:1,aku:1,blo:1,sec:1}},
+{id:"ondine",n:["أوندين","Ondine"],img:null,tg:{fem:1,stu:1,ali:1,aku:1,spt:1}},
+{id:"mireille",n:["ميراي كاكيه","Mireille Caquet"],img:null,tg:{fem:1,stu:1,ali:1,med:1}},
+{id:"tikki",n:["تيكي","Tikki"],img:"assets/img-0179.webp",tg:{kw:1,fem:1,mai:1,ali:1,kno:1,cre:1}},
+{id:"plagg",n:["بلاغ","Plagg"],img:"assets/img-0180.webp",tg:{kw:1,mai:1,ali:1,kno:1,che:1,mis:1,des:1}},
 {id:"nooroo",n:["نورو","Nooroo"],img:"assets/img-0181.webp",tg:{kw:1,ali:1,wvi:1}},
 {id:"duusu",n:["دوسو","Duusu"],img:"assets/img-0182.webp",tg:{kw:1,ali:1,wvi:1,emo:1}},
 {id:"wayzz",n:["وايز","Wayzz"],img:"assets/img-0184.jpg",tg:{kw:1,ali:1,kno:1,pro:1}},
-{id:"trixx",n:["تريكس","Trixx"],img:"assets/img-0183.png",tg:{kw:1,ali:1}},
-{id:"sass",n:["ساس","Sass"],img:"assets/img-0186.png",tg:{kw:1,ali:1,kno:1}},
-{id:"pollen",n:["بولين","Pollen"],img:"assets/img-0185.png",tg:{kw:1,fem:1,ali:1}},
+{id:"trixx",n:["تريكس","Trixx"],img:"assets/img-0183.png",tg:{kw:1,ali:1,ill:1}},
+{id:"sass",n:["ساس","Sass"],img:"assets/img-0186.png",tg:{kw:1,ali:1,kno:1,tim:1}},
+{id:"pollen",n:["بولين","Pollen"],img:"assets/img-0185.png",tg:{kw:1,fem:1,ali:1,ven:1}},
 {id:"longg",n:["لونغ","Longg"],img:"assets/img-0187.jpg",tg:{kw:1,fem:1,ali:1,ele:1}},
 {id:"fluff",n:["فلاف","Fluff"],img:"assets/img-0188.png",tg:{kw:1,fem:1,ali:1,tim:1}},
 {id:"kaalki",n:["كالكي","Kaalki"],img:"assets/img-0189.png",tg:{kw:1,fem:1,ali:1,tel:1}},
-{id:"xuppu",n:["زوبو","Xuppu"],img:"assets/img-0190.png",tg:{kw:1,ali:1,mis:1}}
+{id:"xuppu",n:["زوبو","Xuppu"],img:"assets/img-0190.png",tg:{kw:1,ali:1,mis:1}},
+{id:"roaar",n:["روار","Roaar"],img:null,tg:{kw:1,ali:1,str:1}},
+{id:"daizzi",n:["دايزي","Daizzi"],img:null,tg:{kw:1,ali:1,emo:1}},
+{id:"mullo",n:["مولو","Mullo"],img:null,tg:{kw:1,fem:1,ali:1,siz:1}},
+{id:"stompp",n:["ستومب","Stompp"],img:null,tg:{kw:1,ali:1,pro:1}},
+{id:"ziggy",n:["زيغي","Ziggy"],img:null,tg:{kw:1,ali:1,obj:1}},
+{id:"orikko",n:["أوريكو","Orikko"],img:null,tg:{kw:1,ali:1}},
+{id:"barkk",n:["بارك","Barkk"],img:null,tg:{kw:1,fem:1,ali:1,obj:1}},
+{id:"liiri",n:["ليري","Liiri"],img:null,tg:{kw:1,fem:1,spc:1,ali:1}},
+{id:"gimmi",n:["غيمي","Gimmi"],img:null,tg:{kw:1,ali:1,cre:1,des:1}},
+{id:"tomoe",n:["توموي تسوروغي","Tomoe Tsurugi"],img:null,tg:{fem:1,adu:1,vil:1,ali:1,par:1,ric:1,kdm:1,dis:1}},
+{id:"bobroth",n:["بوب روث","Bob Roth"],img:null,tg:{adu:1,vil:1,ali:1,ric:1,mus:1}},
+{id:"camilo",n:["كاميلو بيستا","Camilo Pista"],img:null,tg:{vil:1,ali:1,kdm:1,med:1,new:1}},
+{id:"noe",n:["نوي لوكسوس","Noé Luxus"],img:null,tg:{vil:1,ali:1,ric:1,kdm:1,new:1}},
+{id:"scepter",n:["الصولجان","The Scepter"],img:null,tg:{vil:1,ali:1,kdm:1,adu:1}},
+{id:"supreme",n:["الأسمى","The Supreme"],img:null,tg:{vil:1,ali:1,spc:1,adu:1}},
+{id:"shadybug",n:["شادي باغ","Shadybug"],img:null,tg:{fem:1,vil:1,hol:1,spc:1,ali:1,mai:1,cre:1}},
+{id:"clawnoir",n:["كلاو نوار","Claw Noir"],img:null,tg:{vil:1,hol:1,spc:1,ali:1,mai:1,des:1,mis:1}},
+{id:"roland",n:["رولاند دوبان","Roland Dupain"],img:null,tg:{adu:1,ali:1,par:1,aku:1,eld:1,gpa:1,food:1,dup:1}},
+{id:"gina",n:["جينا دوبان","Gina Dupain"],img:null,tg:{fem:1,adu:1,ali:1,aku:1,eld:1,gpa:1,dup:1}},
+{id:"wangcheng",n:["وانغ تشينغ","Wang Cheng"],img:null,tg:{adu:1,ali:1,aku:1,eld:1,food:1,dup:1}},
+{id:"meicheng",n:["مي تشينغ","Mei Cheng"],img:null,tg:{fem:1,adu:1,ali:1,dup:1,spc:1}},
+{id:"marlena",n:["مارلينا سيزير","Marlena Césaire"],img:null,tg:{fem:1,adu:1,ali:1,par:1,food:1}},
+{id:"otis",n:["أوتيس سيزير","Otis Césaire"],img:null,tg:{adu:1,ali:1,par:1,aku:1,ani:1}},
+{id:"nora",n:["نورا سيزير","Nora Césaire"],img:null,tg:{fem:1,ali:1,aku:1,spt:1}},
+{id:"ellaetta",n:["إيلا وإيتا سيزير","Ella & Etta Césaire"],img:null,tg:{fem:1,kid:1,ali:1,twn:1}},
+{id:"chris",n:["كريس لاهيف","Chris Lahiffe"],img:null,tg:{kid:1,ali:1,aku:1,mis:1}},
+{id:"anarka",n:["أناركا كوفين","Anarka Couffaine"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,mus:1}},
+{id:"penny",n:["بيني رولينغ","Penny Rolling"],img:null,tg:{fem:1,adu:1,ali:1,mus:1}},
+{id:"claudie",n:["كلودي كانتي","Claudie Kanté"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,tec:1}},
+{id:"jalil",n:["جليل كوبدل","Jalil Kubdel"],img:null,tg:{adu:1,ali:1,aku:1,ant:1}},
+{id:"damocles",n:["السيد داموكليس","Mr. Damocles"],img:null,tg:{adu:1,ali:1,aku:1,tea:1}},
+{id:"bustier",n:["الآنسة بوستييه","Caline Bustier"],img:null,tg:{fem:1,adu:1,ali:1,aku:1,tea:1,red:1}},
+{id:"mendeleiev",n:["الآنسة مندلييف","Olga Mendeleiev"],img:null,tg:{fem:1,adu:1,ali:1,tea:1,gry:1}},
+{id:"dargencourt",n:["أرماند دارجينكور","Armand D'Argencourt"],img:null,tg:{adu:1,ali:1,aku:1,tea:1,spt:1}},
+{id:"fred",n:["فريد هابريل","Fred Haprèle"],img:null,tg:{adu:1,ali:1,aku:1,par:1,art:1}},
+{id:"raul",n:["راؤول برويل","Raúl Bruel"],img:null,tg:{adu:1,ali:1,par:1,aku:1,new:1}},
+{id:"alim",n:["عليم كوبدل","Alim Kubdel"],img:null,tg:{adu:1,ali:1,par:1,ant:1}},
+{id:"aton",n:["آتون كورتزبرغ","Aton Kurtzberg"],img:null,tg:{adu:1,ali:1,par:1,red:1}},
+{id:"rossi",n:["السيدة روسي","Mrs. Rossi"],img:null,tg:{fem:1,adu:1,ali:1,par:1}},
+{id:"colt",n:["كولت فاثوم","Colt Fathom"],img:null,tg:{adu:1,par:1,ric:1,agf:1}},
+{id:"emilmilly",n:["إميل وميلي غراهام دي فانيلي","Emil & Milly Graham de Vanily"],img:null,tg:{eld:1,agf:1}},
+{id:"johnny",n:["جوني غراست","Johnny Grasette"],img:null,tg:{adu:1,ali:1,par:1,eld:1,gpa:1}},
+{id:"gabrielle",n:["غابرييل غراست","Gabrielle Grasette"],img:null,tg:{fem:1,adu:1,ali:1,par:1,eld:1,gpa:1}},
+{id:"marianne",n:["ماريان لينوار","Marianne Lenoir"],img:null,tg:{fem:1,adu:1,ali:1,eld:1,aku:1}},
+{id:"sublime",n:["سوبلايم فارليت","Sublime Varlette"],img:null,tg:{fem:1,stu:1,new:1,ali:1,spt:1,mus:1,blo:1,dis:1}},
+{id:"severin",n:["سيفيرين فارليت","Séverin Varlette"],img:null,tg:{adu:1,ali:1,par:1,new:1,tec:1}},
+{id:"caroline",n:["كارولين فارليت","Caroline Varlette"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,new:1}},
+{id:"aglae",n:["أغلاي دوفرين","Aglaé Dufresne"],img:null,tg:{fem:1,stu:1,new:1,ali:1,vil:1,hol:1,kno:1}},
+{id:"diane",n:["ديان","Diane"],img:null,tg:{fem:1,new:1,ali:1,vil:1,hol:1,kno:1}},
+{id:"prem",n:["بريم بايسيك","Prem Bysik"],img:null,tg:{stu:1,new:1,ali:1,pnk:1}},
+{id:"raymond",n:["راي / رايموند بونيان","Ray / Raymond Pugnant"],img:null,tg:{stu:1,vil:1,aku:1,new:1,ali:1,ric:1,blo:1,mis:1}},
+{id:"nelson",n:["نيلسون دي غلوسي","Nelson de Glusset"],img:null,tg:{stu:1,vil:1,aku:1,new:1,ali:1,ric:1}},
+{id:"loic",n:["لويك ستومبيت","Loïc Stompet"],img:null,tg:{stu:1,vil:1,aku:1,new:1,ali:1}},
+{id:"maya",n:["مايا","Maya"],img:null,tg:{fem:1,kid:1,ali:1,aku:1,art:1,new:1}},
+{id:"deborah",n:["ديبورا","Déborah"],img:null,tg:{fem:1,kid:1,ali:1}},
+{id:"nadia",n:["نادية شاماك","Nadia Chamack"],img:null,tg:{fem:1,adu:1,ali:1,par:1,med:1,aku:1}},
+{id:"manon",n:["مانون شاماك","Manon Chamack"],img:null,tg:{fem:1,kid:1,ali:1,aku:1}},
+{id:"xavier",n:["كزافييه رامييه","Xavier Ramier"],img:null,tg:{adu:1,ali:1,aku:1,ani:1}},
+{id:"theo",n:["ثيو باربو","Théo Barbot"],img:null,tg:{adu:1,ali:1,aku:1,art:1,lov:1}},
+{id:"alec",n:["أليك كاتالدي","Alec Cataldi"],img:null,tg:{adu:1,ali:1,aku:1,med:1}},
+{id:"vincent",n:["فنسنت آسا","Vincent Asa"],img:null,tg:{adu:1,ali:1,aku:1,art:1}},
+{id:"clara",n:["كلارا نايتنغيل","Clara Nightingale"],img:null,tg:{fem:1,ali:1,aku:1,mus:1,ric:1}},
+{id:"aurore",n:["أورور بوريال","Aurore Beauréal"],img:null,tg:{fem:1,stu:1,ali:1,aku:1,med:1,blo:1}},
+{id:"glacier",n:["أندريه بائع المثلجات","André the Ice Cream Maker"],img:null,tg:{adu:1,ali:1,aku:1,food:1}},
+{id:"placide",n:["بلاسيد (الغوريلا)","Placide (The Gorilla)"],img:null,tg:{adu:1,ali:1,aku:1,sec:1}},
+{id:"socqueline",n:["سوكلين وانغ","Socqueline Wang"],img:null,tg:{fem:1,stu:1,ali:1}},
+{id:"wayhem",n:["وايهم","Wayhem"],img:null,tg:{stu:1,ali:1,aku:1,mis:1}},
+{id:"vivica",n:["فيفيكا","Vivica"],img:null,tg:{fem:1,ali:1,mus:1}},
+{id:"philippe",n:["فيليب","Philippe"],img:null,tg:{adu:1,ali:1,aku:1,spt:1}},
+{id:"xy",n:["إكس واي","XY"],img:null,tg:{ali:1,mus:1,ric:1,mis:1}},
+{id:"harry",n:["هاري المهرج","Harry Clown"],img:null,tg:{adu:1,ali:1,aku:1,mis:1}},
+{id:"simon",n:["سايمون غريمو","Simon Grimault"],img:null,tg:{adu:1,ali:1,aku:1,med:1,mis:1}},
+{id:"irupe",n:["إيروبي","Irupé"],img:null,tg:{fem:1,ali:1,new:1}},
+{id:"auguste",n:["أوغست","Auguste"],img:null,tg:{kid:1,ali:1,aku:1}},
+{id:"jessica",n:["جيسيكا / إيغل","Jessica / Eagle"],img:null,tg:{fem:1,her:1,hol:1,spc:1,ali:1}},
+{id:"aeon",n:["آيون / أنكاني فالي","Aeon / Uncanny Valley"],img:null,tg:{fem:1,rob:1,her:1,spc:1,ali:1,tec:1}},
+{id:"knightowl",n:["نايتول / باربرا كينز","Knightowl / Barbara Keynes"],img:null,tg:{fem:1,adu:1,her:1,spc:1,ali:1,par:1}},
+{id:"sparrow",n:["سبارو / ديلمار","Sparrow / Delmar"],img:null,tg:{spc:1,her:1,ali:1,kid:1}},
+{id:"doorman",n:["دورمان","Doorman"],img:null,tg:{vil:1,spc:1,adu:1,ali:1,tel:1}},
+{id:"technopirate",n:["تكنو بايرت / مايك روشيب","Techno-Pirate / Mike Rochip"],img:null,tg:{vil:1,spc:1,adu:1,ali:1,tec:1}},
+{id:"cash",n:["كاش","Cash"],img:null,tg:{vil:1,spc:1,adu:1,ali:1,ric:1}},
+{id:"fei",n:["فاي وو","Fei Wu"],img:null,tg:{fem:1,spc:1,ali:1,spt:1}},
+{id:"betterfly",n:["بيترفلاي","Betterfly"],img:null,tg:{adu:1,her:1,hol:1,spc:1,ali:1,par:1,ric:1,agf:1}},
+{id:"markov",n:["ماركوف","Markov"],img:null,tg:{rob:1,ali:1,aku:1,tec:1}},
+{id:"sam",n:["سام","Sam"],img:null,tg:{stu:1,new:1,ali:1}},
+{id:"stormyweather",n:["ستورمي ويذر (أورور)","Stormy Weather"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,ele:1,blo:1}},
+{id:"evillustrator",n:["إيفيلوسترايتور (ناثانيال)","Evillustrator"],img:null,tg:{frm:1,vil:1,ali:1,red:1,art:1}},
+{id:"reflekta",n:["ريفليكتا (جوليكا)","Reflekta"],img:null,tg:{fem:1,frm:1,vil:1,ali:1}},
+{id:"ladywifi",n:["ليدي واي فاي (أليا)","Lady Wifi"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,tec:1}},
+{id:"timebreaker",n:["تايم بريكر (أليكس)","Timebreaker"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,tim:1,red:1}},
+{id:"darkblade",n:["دارك بلايد (دارجينكور)","Darkblade"],img:null,tg:{frm:1,vil:1,ali:1,spt:1}},
+{id:"pharaoh",n:["الفرعون (جليل)","The Pharaoh"],img:null,tg:{frm:1,vil:1,ali:1,ant:1}},
+{id:"copycat",n:["كوبي كات (ثيو)","Copycat"],img:null,tg:{frm:1,vil:1,ali:1,art:1,lov:1}},
+{id:"mrpigeon",n:["السيد حمامة (كزافييه)","Mr. Pigeon"],img:null,tg:{frm:1,vil:1,ali:1,ani:1}},
+{id:"antibug",n:["أنتي باغ (كلوي)","Antibug"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,bou:1,blo:1,cre:1}},
+{id:"volpina",n:["فولبينا (ليلا)","Volpina"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,ill:1}},
+{id:"chameleon",n:["كاميليون (ليلا)","Chameleon"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,mis:1}},
+{id:"hoaxer",n:["هوكسر (ليلا)","Hoaxer"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,ill:1,hol:1}},
+{id:"queenwasp",n:["كوين واسب (كلوي)","Queen Wasp"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,bou:1,blo:1,ven:1}},
+{id:"silencer",n:["سايلنسر (لوكا)","Silencer"],img:null,tg:{frm:1,vil:1,ali:1,mus:1}},
+{id:"desperada",n:["ديسبيرادا (فيفيكا)","Desperada"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,mus:1}},
+{id:"ikarigozen",n:["إيكاري غوزن (توموي)","Ikari Gozen"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,ric:1,str:1}},
+{id:"qilin",n:["تشيلين (سابين)","Qilin"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,dup:1,ele:1}},
+{id:"syren",n:["سايرن (أوندين)","Syren"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,ele:1,spt:1}},
+{id:"riposte",n:["ريبوسْت (كاغامي)","Riposte"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,spt:1,ric:1}},
+{id:"zombizou",n:["زومبيزو (بوستييه)","Zombizou"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,red:1}},
+{id:"anansi",n:["أنانسي (نورا)","Anansi"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,spt:1,str:1}},
+{id:"captainhardrock",n:["كابتن هارد روك (أناركا)","Captain Hardrock"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,mus:1}},
+{id:"glaciator",n:["غلاسيايتور (أندريه)","Glaciator"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,food:1}},
+{id:"gorizilla",n:["غوريزيلا (بلاسيد)","Gorizilla"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,sec:1,str:1}},
+{id:"bakerix",n:["باكريكس (رولاند)","Bakerix"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,eld:1,food:1,str:1}},
+{id:"befana",n:["بيفانا (جينا)","Befana"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,eld:1}},
+{id:"kungfood",n:["كونغ فود (وانغ تشينغ)","Kung Food"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,eld:1,food:1,dup:1}},
+{id:"animan",n:["أنيمان (أوتيس)","Animan"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,ani:1}},
+{id:"primequeen",n:["برايم كوين (نادية)","Prime Queen"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,med:1}},
+{id:"puppeteer",n:["بابيتير (مانون)","The Puppeteer"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,kid:1}},
+{id:"christmaster",n:["كريستماستر (كريس)","Christmaster"],img:null,tg:{frm:1,vil:1,ali:1,kid:1}},
+{id:"wishmaker",n:["ويش مايكر (أليك)","Wishmaker"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,med:1}},
+{id:"pixelator",n:["بيكسلايتور (فنسنت)","Pixelator"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,art:1}},
+{id:"frightningale",n:["فرايتنينغيل (كلارا)","Frightningale"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,mus:1,ric:1}},
+{id:"startrain",n:["ستارترين (كلودي)","Startrain"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,tec:1}},
+{id:"darkowl",n:["دارك أول (داموكليس)","The Dark Owl"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,tea:1}},
+{id:"themime",n:["الميم (فريد)","The Mime"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,art:1,par:1}},
+{id:"collector",n:["الجامع (غابرييل)","The Collector"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,ric:1}},
+{id:"stylequeen",n:["ستايل كوين (أودري)","Style Queen"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,bou:1,fash:1,blo:1}},
+{id:"maladiktator",n:["ماليديكتاتور (أندريه بورجوا)","Malediktator"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,bou:1,ric:1}},
+{id:"frozer",n:["فروزر (فيليب)","Frozer"],img:null,tg:{frm:1,vil:1,ali:1,spt:1,ele:1}},
+{id:"partycrasher",n:["بارتي كراشر (وايهم)","Party Crasher"],img:null,tg:{frm:1,vil:1,ali:1,mis:1}},
+{id:"gigantitan",n:["جيغانتايتان (أوغست)","Gigantitan"],img:null,tg:{frm:1,vil:1,ali:1,kid:1,str:1}},
+{id:"robostus",n:["روبوستوس (ماركوف)","Robostus"],img:null,tg:{rob:1,frm:1,vil:1,ali:1,tec:1}},
+{id:"eltoro",n:["إل تورو دي بيدرا (راؤول)","El Toro de Piedra"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,new:1,str:1}},
+{id:"wrecklessdriver",n:["السائقة المتهورة (كارولين)","Wreckless Driver"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,new:1}},
+{id:"illustrhater",n:["إيلوسترهيتر (مايا)","The Illustrhater"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,art:1,new:1}},
+{id:"ladybutterfly",n:["ليدي باترفلاي (سيريس)","Lady Butterfly"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,new:1,hol:1}},
+{id:"timestalker",n:["تايم ستوكر (سيريس)","Timestalker"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,tim:1,spc:1}},
+{id:"psycomedian",n:["سايكو كوميديان (هاري)","Psycomedian"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,mis:1}},
+{id:"daddycop",n:["دادي كوب (روجر)","Daddycop"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,sec:1,new:1,blo:1}},
+{id:"feast",n:["فيست","Feast"],img:null,tg:{sen:1,vil:1}},
+{id:"optigami",n:["أوبتيغامي","Optigami"],img:null,tg:{sen:1,vil:1,ali:1}},
+{id:"sentibubbler",n:["سينتي بابلر","Sentibubbler"],img:null,tg:{sen:1,vil:1,ali:1,pro:1}},
+{id:"reflekdoll",n:["ريفليك دول","Reflekdoll"],img:null,tg:{sen:1,vil:1,ali:1,fem:1}},
+{id:"kuroneko",n:["كورو نيكو","Kuro Neko"],img:null,tg:{sen:1,vil:1,ali:1,str:1}},
+{id:"hacksan",n:["هاك-سان","Hack-San"],img:null,tg:{sen:1,vil:1,ali:1,rob:1,tec:1}}
 ];
 var AK_QS=[
 {a:"kw",by:"tikki",q:{ar:"الشخصية اللي ببالك… كوامي؟ يعني كائن صغير يطير ويسكن بقلادة أو خاتم؟",en:"Is your character a kwami? A tiny flying creature living in a jewel?"}},
@@ -1452,7 +1617,40 @@ var AK_QS=[
 {a:"ele",by:"plagg",q:{ar:"قوته من عناصر الطبيعة؟ برق وماي ونار ورياح؟",en:"Is their power elemental? Lightning, water, fire and wind?"}},
 {a:"mis",by:"tikki",q:{ar:"مشاغب؟ يحب المقالب والفوضى ويضحك على الكل؟",en:"Are they mischievous? Loving pranks, chaos and a good laugh?"}},
 {a:"emo",by:"plagg",q:{ar:"قوته تشتغل على مشاعر الناس؟ يحس بيهم ويأثر عليهم؟",en:"Does their power work on people emotions, sensing and shaping them?"}},
-{a:"pro",by:"tikki",q:{ar:"قوته حماية؟ درع وصدّ وحماية للناس اللي حوله؟",en:"Is their power about protection? Shields and guarding others?"}}
+{a:"pro",by:"tikki",q:{ar:"قوته حماية؟ درع وصدّ وحماية للناس اللي حوله؟",en:"Is their power about protection? Shields and guarding others?"}},
+{a:"frm",by:"plagg",q:{ar:"الشخصية هي نفسها شكل شرير مكوّن بالأكوما؟ يعني النسخة الشريرة من شخص طبيعي؟",en:"Is the character itself an akumatized villain form — the evil version of a normal person?"}},
+{a:"sen",by:"tikki",q:{ar:"هو سينتيمونستر؟ وحش مصنوع بقوة ميراكيلوس الطاووس؟",en:"Are they a sentimonster, a creature created with the Peacock Miraculous?"}},
+{a:"rob",by:"plagg",q:{ar:"هو روبوت أو ذكاء اصطناعي؟ مو كائن حي من لحم ودم؟",en:"Are they a robot or an AI, not a living creature of flesh and blood?"}},
+{a:"spc",by:"tikki",q:{ar:"شفناه أساساً بحلقة خاصة؟ نيويورك، شنغهاي، باريس الموازية أو لندن؟",en:"Did they mainly appear in a special — New York, Shanghai, the Re-Verse Paris or London?"}},
+{a:"kdm",by:"plagg",q:{ar:"هو عضو بـ«المملكة»؟ التنظيم السري اللي يشتغل ضد الأبطال من الخفاء؟",en:"Are they a member of the Kingdom, the secret organisation working against the heroes?"}},
+{a:"new",by:"tikki",q:{ar:"شخصية جديدة علينا؟ أول مرة شفناها بالموسم السادس أو السابع؟",en:"Are they new to us — first seen in season 6 or 7?"}},
+{a:"tea",by:"plagg",q:{ar:"يشتغل بالمدرسة؟ معلّم أو مدير أو من طاقم المدرسة؟",en:"Do they work at the school — a teacher, the principal, or school staff?"}},
+{a:"med",by:"tikki",q:{ar:"يشتغل بالإعلام؟ تلفزيون، أخبار، تقديم برامج أو صانع محتوى؟",en:"Do they work in media — TV, news, hosting shows or content creation?"}},
+{a:"food",by:"plagg",q:{ar:"شغله بالأكل؟ خبّاز، طبّاخ، أو يبيع آيس كريم؟",en:"Is their job about food — a baker, a chef, or selling ice cream?"}},
+{a:"art",by:"tikki",q:{ar:"هو فنان؟ يرسم، يكتب قصصاً، ينحت أو يصوّر؟",en:"Are they an artist — drawing, writing stories, sculpting or photography?"}},
+{a:"ant",by:"plagg",q:{ar:"مرتبط بالتاريخ والآثار والمتاحف؟",en:"Are they into history, antiquities and museums?"}},
+{a:"spt",by:"tikki",q:{ar:"رياضي؟ سباحة، مبارزة، كيك بوكسينغ أو رياضة ثانية؟",en:"Are they an athlete — swimming, fencing, kickboxing or another sport?"}},
+{a:"kid",by:"plagg",q:{ar:"هو طفل صغير؟ أصغر من طلاب المدرسة بهواية؟",en:"Are they a little kid, much younger than the school students?"}},
+{a:"eld",by:"tikki",q:{ar:"هو من الكبار بالسن؟ جدّ أو جدّة أو شخص عجوز حكيم؟",en:"Are they elderly — a grandparent or a wise old person?"}},
+{a:"gpa",by:"plagg",q:{ar:"هو جدّ أو جدّة لواحدة من الشخصيات اللي نعرفها؟",en:"Are they a grandparent of one of the characters we know?"}},
+{a:"dup",by:"tikki",q:{ar:"من عائلة دوبان-تشينغ؟ عائلة مارينيت نفسها؟",en:"Are they from the Dupain-Cheng family — Marinette's own family?"}},
+{a:"agf",by:"plagg",q:{ar:"من عائلة أغريست أو غراهام دي فانيلي؟",en:"Are they from the Agreste or Graham de Vanily family?"}},
+{a:"sec",by:"tikki",q:{ar:"يشتغل بالأمن؟ شرطة أو حارس شخصي؟",en:"Do they work in security — police or a bodyguard?"}},
+{a:"tec",by:"plagg",q:{ar:"هو عبقري تقنية وعلوم؟ برمجة، روبوتات، فضاء أو اختراعات؟",en:"Are they a tech or science genius — coding, robots, space or inventions?"}},
+{a:"fash",by:"tikki",q:{ar:"يشتغل بعالم الأزياء والموضة؟",en:"Do they work in the fashion world?"}},
+{a:"gls",by:"plagg",q:{ar:"يلبس نظارات؟",en:"Do they wear glasses?"}},
+{a:"pnk",by:"tikki",q:{ar:"شعره وردي؟",en:"Is their hair pink?"}},
+{a:"gry",by:"plagg",q:{ar:"شعره أبيض أو رمادي؟",en:"Is their hair white or grey?"}},
+{a:"twn",by:"tikki",q:{ar:"عنده توأم؟",en:"Do they have a twin?"}},
+{a:"ani",by:"plagg",q:{ar:"يحب الحيوانات أو يشتغل وياها؟ حمام، حديقة حيوانات…؟",en:"Do they love animals or work with them — pigeons, a zoo…?"}},
+{a:"ill",by:"tikki",q:{ar:"قوته الأوهام؟ يصنع صوراً كاذبة وخدعاً بصرية؟",en:"Is their power illusion — making fake images and visual tricks?"}},
+{a:"ven",by:"plagg",q:{ar:"قوته سمّ يشلّ الحركة؟ لسعة توقّف الخصم مكانه؟",en:"Is their power a paralysing venom — a sting that freezes the opponent?"}},
+{a:"siz",by:"tikki",q:{ar:"يقدر يغيّر حجمه أو يستنسخ نفسه نسخاً صغيرة؟",en:"Can they change size or split into many small copies of themselves?"}},
+{a:"cre",by:"plagg",q:{ar:"قوته الخلق؟ يصنع أشياء من لا شيء تقريباً؟",en:"Is their power creation — making things out of almost nothing?"}},
+{a:"des",by:"tikki",q:{ar:"قوته التدمير؟ أي شي يلمسه يتحوّل لرماد؟",en:"Is their power destruction — anything they touch crumbles to ash?"}},
+{a:"str",by:"plagg",q:{ar:"عنده قوة جسدية خارقة؟ عضلات وحش ما تنكسر؟",en:"Do they have super physical strength — monster muscles?"}},
+{a:"obj",by:"tikki",q:{ar:"قوته مرتبطة بالأغراض؟ يجيب شي من بعيد أو يحوّل رسمة لشي حقيقي؟",en:"Does their power involve objects — fetching something from far away or turning a drawing real?"}},
+{a:"dis",by:"plagg",q:{ar:"عنده إعاقة؟ أطراف صناعية، كرسي متحرك، أو فاقد البصر؟",en:"Do they have a disability — prosthetic legs, a wheelchair, or blindness?"}}
 ];
 function akTag(c,a){return !!c.tg[a];}
 function akFreshState(){
@@ -1521,7 +1719,7 @@ function akAnswer(val){
   st.extra++;
   if(st.extra>=5){AK.mode="top3";akPaint();return;}
  }else{
-  if(akShouldGuess(st)||st.n>=20){akMakeGuess();return;}
+  if(akShouldGuess(st)||st.n>=35){akMakeGuess();return;}
  }
  var nq=akPickQuestion(st);
  if(!nq){
@@ -1578,7 +1776,7 @@ function akHtml(){
  }
  if(AK.mode==="ask"){
   var q=AK_QS.filter(function(x){return x.a===AK.q;})[0];
-  var pct=Math.min(100,Math.round(AK.st.n/20*100));
+  var pct=Math.min(100,Math.round(AK.st.n/35*100));
   h+=akStageHtml("thinking");
   h+='<p class="pz-prog">'+esc(akT("qOf").replace("{a}",String(AK.st.n+1)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+"</p>";
   h+='<div class="pz-bar"><i style="width:'+pct+'%"></i></div>';
@@ -2071,6 +2269,87 @@ if(appEl&&!appEl.querySelector(".hero"))appEl.innerHTML='<section class="dash ca
 }
 
 
+</script>
+<script>
+/* NEWSFEED-SECTION-START */
+/* ============ NEWSFEED: أخبار الحلقات القادمة — upcoming-episode news from official sources only (added 2026-12-05) ============ */
+STR.ar.tab_newsfeed="أخبار الحلقات";
+STR.en.tab_newsfeed="Episode News";
+STR.fr.tab_newsfeed="News épisodes";
+var NF_STR={
+ar:{title:"أخبار الحلقات القادمة",sub:"آخر أخبار الحلقات الجاية من القنوات والمواقع الرسمية بس — تشويقات ومواعيد مؤكدة أول بأول، وبدون إشاعات.",worldTitle:"🌍 مواعيد النزول حول العالم",worldSub:"وين ومتى تنزل كل حلقة حسب البلد — المؤكد ينكتب، والباقي يبقى «لم يُعلن بعد» لحد ما يصير رسمي.",colCountry:"البلد",colChannel:"القناة / المنصة",colWhen:"الموعد",confirmed:"✅ مؤكد",tba:"⏳ لم يُعلن بعد"},
+en:{title:"Upcoming Episode News",sub:"The latest upcoming-episode news from official channels and sites only — teasers and confirmed dates as they land, no rumors.",worldTitle:"🌍 Release dates around the world",worldSub:"Where and when each episode airs, by country — confirmed dates get listed; everything else stays “not announced yet” until it is official.",colCountry:"Country",colChannel:"Channel / platform",colWhen:"Date & time",confirmed:"✅ Confirmed",tba:"⏳ Not announced yet"},
+fr:{title:"News des épisodes à venir",sub:"Les dernières nouvelles des épisodes à venir, uniquement de sources officielles — teasers et dates confirmées, sans rumeurs.",worldTitle:"🌍 Dates de sortie dans le monde",worldSub:"Où et quand chaque épisode est diffusé, par pays — seules les dates confirmées sont listées.",colCountry:"Pays",colChannel:"Chaîne / plateforme",colWhen:"Date et heure",confirmed:"✅ Confirmé",tba:"⏳ Pas encore annoncé"}
+};
+function nfT(k){var d=NF_STR[S.lang]||NF_STR.en;var s=d[k];if(s==null)s=NF_STR.en[k];if(s==null)s=k;return s;}
+function nfTxt(o,base){return S.lang==="ar"?o[base+"Ar"]:o[base+"En"];}
+/* News items, newest first. Automation: PREPEND new items directly under NEWSFEED-START. Fields: date (YYYY-MM-DD), ep, titleAr/titleEn, bodyAr/bodyEn, src (source display name), url (official link). */
+// NEWSFEED-START
+var NEWSFEED=[
+{date:"2026-12-05",ep:"S7E8",titleAr:"🚨 غلوب تفاجئ الكل: تشويقة «Alerta Miraculous» لحلقة «La Piedra del Toro»!",titleEn:"🚨 Gloob drops an “Alerta Miraculous” teaser for “La Piedra del Toro”!",bodyAr:"قناة Gloob البرازيلية الرسمية نشرت ريل تشويقي قصير من سلسلة «Alerta Miraculous» المخصصة للحرق: إيفان يمدّ ميراكولوس الثور الأزرق باتجاه الدعسوقة، وعلى الشاشة عبارة «ميراكولر أقل؟؟؟» — تلميح قوي أن إيفان قد يسلّم ميراكولوس الثور أو يفقده في الحلقة 8. التشويقة لا تذكر أي موعد عرض برازيلي.",bodyEn:"Brazil's official Gloob posted a short spoiler-teaser reel from its “Alerta Miraculous” series: Ivan holds the blue Ox Miraculous out toward Ladybug while “MENOS UM MIRACULER???” (one Miraculer less???) flashes on screen — a strong hint Ivan may hand over or lose the Ox Miraculous in episode 8. The teaser gives no Brazilian air date.",src:"Mundo Gloob — إنستغرام",url:"https://www.instagram.com/reel/Dgkmca0PrTK/"},
+{date:"2026-12-13",ep:"S7E8",titleAr:"📺 الموعد المؤكد للحلقة 8: سويسرا أولاً — RTS 1 يوم 13 ديسمبر",titleEn:"📺 Episode 8's confirmed date: Switzerland first — RTS 1 on 13 December",bodyAr:"جدول برامج RTS 1 السويسرية يدرج الحلقة 708 «La Piedra del Toro» يوم الأحد 13 ديسمبر 2026 الساعة 09:05 صباحاً بتوقيت سويسرا = 11:05 صباحاً بتوقيت بغداد — وهو العرض العالمي الأول للحلقة حتى الآن.",bodyEn:"Swiss channel RTS 1 lists episode 708 “La Piedra del Toro” on Sunday 13 December 2026 at 09:05 Swiss time = 11:05 Baghdad time — the episode's world premiere as things stand.",src:"RTS 1 — programme-tv.com",url:"https://www.programme-tv.com/television/3RPdkTKK8nayxhjlxhragA/miraculous-les-aventures-de-ladybug-et-chat-noir.html"},
+{date:"2026-12-20",ep:"S7E9",titleAr:"🤫 الحلقة 9 «Chut!» (Shh!) على RTS 1 يوم 20 ديسمبر",titleEn:"🤫 Episode 9 “Chut!” (Shh!) airs on RTS 1 on 20 December",bodyAr:"الحلقة 709 «Chut!» مدرجة على RTS 1 السويسرية يوم الأحد 20 ديسمبر 2026 — التاريخ والقناة مؤكدان، والساعة غير مؤكدة بعد (بين 09:05 و09:35 بتوقيت سويسرا).",bodyEn:"Episode 709 “Chut!” is listed on Switzerland's RTS 1 for Sunday 20 December 2026 — the date and channel are confirmed, but the exact time is not confirmed yet (listed as either 09:05 or 09:35 Swiss time).",src:"RTS 1 — screenplus.fr",url:"https://screenplus.fr/programmestv/fr/rts1/?date=2026-12-20"},
+{date:"2026-12-05",ep:"S7E8 · S7E9",titleAr:"📋 TVmaze لم يضف الحلقتين 8 و9 بعد",titleEn:"📋 TVmaze has not added episodes 8 and 9 yet",bodyAr:"بفحص قائمة حلقات TVmaze كاملة بتاريخ 5 ديسمبر 2026: الموسم السابع ما زال عند 7 حلقات فقط («Camilo» آخرها)، ولا وجود للحلقتين 8 و9 بعد — فإدخالات الحلقتين في هذا الدليل تبقى هي المرجع حتى يضيفهما TVmaze.",bodyEn:"A full check of TVmaze's episode list on 5 December 2026 shows season 7 still at 7 episodes (“Camilo” the latest), with episodes 8 and 9 not listed yet — so this guide's entries for them remain the reference until TVmaze adds them.",src:"TVmaze",url:"https://api.tvmaze.com/shows/5557/episodes"},
+{date:"2026-12-01",ep:"S7",titleAr:"🐞 الحسابات الرسمية لميراكولوس تنشر تريلر الموسم السابع",titleEn:"🐞 The official Miraculous accounts post the season 7 trailer",bodyAr:"حساب Miraculous الرسمي نشر تريلر الموسم السابع — لقطات من أجواء حلقة «Camilo» وكريساليس والميراكولوس المكسورة — وهو أحدث منشور رسمي من ZAG وMiraculous Corp حتى الآن.",bodyEn:"The official Miraculous account posted the season 7 trailer — shots from “Camilo”, Chrysalis and the broken Miraculous — the latest official post from ZAG and Miraculous Corp so far.",src:"Miraculous الرسمي — إنستغرام",url:"https://www.instagram.com/reel/DgaJTVKtmLj/"}
+];
+// NEWSFEED-END
+/* Confirmed per-country air dates. Automation: edit rows between AIRDATES-START/END. Row fields: cAr/cEn (country), ch (channel), wAr/wEn (when, if ok), noteAr/noteEn (optional note), ok (1 = confirmed). */
+// AIRDATES-START
+var AIRDATES=[
+{ep:"S7E8",titleAr:"«La Piedra del Toro»",titleEn:"“La Piedra del Toro”",rows:[
+{cAr:"سويسرا 🇨🇭",cEn:"Switzerland 🇨🇭",ch:"RTS 1",wAr:"الأحد 13 ديسمبر 2026 — 09:05 سويسرا = 11:05 صباحاً بتوقيت بغداد",wEn:"Sun 13 Dec 2026 — 09:05 Swiss time = 11:05 Baghdad time",ok:1},
+{cAr:"فرنسا 🇫🇷",cEn:"France 🇫🇷",ch:"TF1",ok:0},
+{cAr:"البرازيل 🇧🇷",cEn:"Brazil 🇧🇷",ch:"Gloob / Globoplay",noteAr:"— تشويقة رسمية نزلت 5 ديسمبر بدون موعد",noteEn:"— official teaser dropped 5 Dec, no date yet",ok:0},
+{cAr:"أمريكا 🇺🇸",cEn:"USA 🇺🇸",ch:"Disney Channel",ok:0},
+{cAr:"الشرق الأوسط (الدبلجة العربية)",cEn:"Middle East (Arabic dub)",ch:"Disney Channel MENA",ok:0}
+]},
+{ep:"S7E9",titleAr:"«Chut!» (Shh!)",titleEn:"“Chut!” (Shh!)",rows:[
+{cAr:"سويسرا 🇨🇭",cEn:"Switzerland 🇨🇭",ch:"RTS 1",wAr:"الأحد 20 ديسمبر 2026 — الساعة غير مؤكدة بعد (09:05 أو 09:35 بتوقيت سويسرا)",wEn:"Sun 20 Dec 2026 — time not confirmed yet (09:05 or 09:35 Swiss time)",ok:1},
+{cAr:"فرنسا 🇫🇷",cEn:"France 🇫🇷",ch:"TF1",ok:0},
+{cAr:"البرازيل 🇧🇷",cEn:"Brazil 🇧🇷",ch:"Gloob / Globoplay",ok:0},
+{cAr:"أمريكا 🇺🇸",cEn:"USA 🇺🇸",ch:"Disney Channel",ok:0},
+{cAr:"الشرق الأوسط (الدبلجة العربية)",cEn:"Middle East (Arabic dub)",ch:"Disney Channel MENA",ok:0}
+]}
+];
+// AIRDATES-END
+function viewNewsfeed(){
+ var h='<div style="margin-top:1.25rem"><h2 class="sec-title big">'+esc(nfT("title"))+'</h2><p class="sub">'+esc(nfT("sub"))+"</p>";
+ h+='<section class="sec"><div class="sec-head"><h3 class="sec-title">'+esc(nfT("worldTitle"))+'</h3></div><p class="sub">'+esc(nfT("worldSub"))+"</p>";
+ AIRDATES.forEach(function(g){
+  h+='<div class="nf-ep card-pro"><div class="nf-ep-head"><span class="nf-tag">'+esc(g.ep)+'</span><b dir="auto">'+esc(nfTxt(g,"title"))+'</b></div><div class="nf-tw"><table class="nf-table"><thead><tr><th>'+esc(nfT("colCountry"))+"</th><th>"+esc(nfT("colChannel"))+"</th><th>"+esc(nfT("colWhen"))+"</th></tr></thead><tbody>";
+  g.rows.forEach(function(r){
+   var when;
+   if(r.ok){when=esc(nfTxt(r,"w"))+' <span class="nf-ok">'+esc(nfT("confirmed"))+"</span>";}
+   else{var nt=nfTxt(r,"note");when='<span class="nf-tba">'+esc(nfT("tba"))+"</span>"+(nt?" "+esc(nt):"");}
+   h+="<tr><td>"+esc(nfTxt(r,"c"))+"</td><td>"+esc(r.ch)+"</td><td>"+when+"</td></tr>";
+  });
+  h+="</tbody></table></div></div>";
+ });
+ h+="</section>";
+ h+='<section class="sec"><div class="sec-head"><h3 class="sec-title">'+esc(t("latestNews"))+'</h3></div><ul class="news-grid">';
+ h+=NEWSFEED.map(function(n){
+  return '<li class="news-card card-pro"><div class="nf-meta"><span class="nf-tag">'+esc(n.ep)+'</span><span class="nf-date">'+esc(fmtDate(n.date))+'</span></div><p class="nt" dir="auto">'+esc(nfTxt(n,"title"))+'</p><p class="ns" dir="auto">'+esc(nfTxt(n,"body"))+'</p><a class="src-link" href="'+esc(n.url)+'" target="_blank" rel="noreferrer">'+esc(t("source"))+": "+esc(n.src)+" ↗</a></li>";
+ }).join("");
+ h+="</ul></section></div>";
+ return h;
+}
+/* dock tab + icon + router: pure runtime patches so no existing code changes */
+TABS.splice(2,0,"newsfeed");
+var _nfTabIcon=tabIcon;
+tabIcon=function(tab){
+ if(tab==="newsfeed")return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H6.5A1.5 1.5 0 0 1 5 18.5z"/><path d="M18 9h1.5A1.5 1.5 0 0 1 21 10.5V18a2 2 0 0 1-2 2"/><path d="M8 8.5h7M8 12.5h7M8 16.5h4"/></svg>';
+ return _nfTabIcon(tab);
+};
+var _nfRenderAll=renderAll;
+renderAll=function(){
+ if(S.tab==="newsfeed"){
+  renderChrome();
+  document.getElementById("app").innerHTML='<div class="tab-panel" key="newsfeed">'+viewNewsfeed()+"</div>";
+  stopCountdown();
+ }else{_nfRenderAll();}
+};
+renderAll();
+/* NEWSFEED-SECTION-END */
 </script>
 <script>
 "use strict";
