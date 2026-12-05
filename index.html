@@ -621,6 +621,60 @@ body.intro-lock{overflow:hidden}
 .dev-visitors{margin-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface-2);padding:.85rem 1rem}
 .dev-visitors span{font-size:.9rem;font-weight:800}
 .dev-visitors b{font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+
+/* ============ GAME 1: BLUR GUESS (خمّن الشخصية) ============ */
+.bg-stage{position:relative;max-width:320px;margin:.9rem auto 0;border-radius:1.1rem;overflow:hidden;border:1px solid var(--border);background:var(--surface-2)}
+.bg-stage img{display:block;width:100%;height:320px;object-fit:cover;transform-origin:center;transition:filter .45s ease}
+.bg-meta{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.7rem}
+.bg-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:.3rem .8rem;font-size:.8rem;font-weight:800;color:var(--dim)}
+.bg-chip b{color:var(--gold)}
+.bg-opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.9rem}
+@media(max-width:520px){.bg-opts{grid-template-columns:1fr}}
+.bg-reveal{text-align:center;margin-top:.9rem}
+.bg-reveal .bg-name{font-size:1.25rem;font-weight:900}
+.bg-win{color:var(--accent-2);font-weight:900}
+.bg-lose{color:var(--accent);font-weight:900}
+.bg-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:.9rem;align-items:center}
+
+/* ============ GAME 2: TIKKI & PLAGG GUESS (تيكي وبلاغ يخمّنون) ============ */
+.ak-stage{position:relative;height:150px;margin-top:.4rem}
+.ak-kwami{position:absolute;top:8px;width:104px;text-align:center}
+.ak-kwami.tikki{inset-inline-start:6%}
+.ak-kwami.plagg{inset-inline-end:6%}
+.ak-kwami img{width:88px;height:88px;object-fit:cover;border-radius:999px;border:3px solid var(--border);box-shadow:var(--card-shadow);background:var(--surface-2)}
+.ak-kwami.tikki img{border-color:var(--accent)}
+.ak-kwami.plagg img{border-color:#3a3f4a}
+.ak-kwami span{display:block;margin-top:.25rem;font-size:.78rem;font-weight:900;color:var(--dim)}
+.ak-float-a{animation:akFloatA 3.2s ease-in-out infinite}
+.ak-float-b{animation:akFloatB 3.9s ease-in-out infinite}
+@keyframes akFloatA{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+@keyframes akFloatB{0%,100%{transform:translateY(-6px) rotate(3deg)}50%{transform:translateY(7px) rotate(-3deg)}}
+.ak-stage.thinking .ak-float-a{animation-duration:1.1s}
+.ak-stage.thinking .ak-float-b{animation-duration:1.3s}
+.ak-stage.happy .ak-kwami{animation:akBounce .55s ease-in-out infinite alternate}
+@keyframes akBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-16px) scale(1.05)}}
+.ak-spark{position:absolute;width:7px;height:7px;border-radius:999px;background:var(--gold);opacity:.85;animation:akSpark 2.4s ease-in-out infinite}
+.ak-spark.s1{top:16px;left:47%}
+.ak-spark.s2{top:64px;left:52%;animation-delay:.7s;background:var(--accent-2)}
+.ak-spark.s3{top:34px;left:57%;animation-delay:1.3s}
+@keyframes akSpark{0%,100%{transform:translateY(0) scale(.7);opacity:.35}50%{transform:translateY(-10px) scale(1.15);opacity:.95}}
+.ak-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:999px;background:var(--gold);animation:akDot 1s ease-in-out infinite}
+.ak-dots i:nth-child(2){animation-delay:.18s}.ak-dots i:nth-child(3){animation-delay:.36s}
+@keyframes akDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+.ak-bubble{background:var(--surface-2);border:1px solid var(--border);border-radius:1rem;padding:.85rem 1rem;margin-top:.4rem}
+.ak-q{font-size:1.05rem;font-weight:900;line-height:1.9}
+.ak-who{font-size:.75rem;font-weight:800;color:var(--gold);margin-bottom:.2rem}
+.ak-answers{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.9rem}
+@media(max-width:560px){.ak-answers{grid-template-columns:repeat(2,1fr)}}
+.ak-ans{border:1px solid rgba(140,140,160,.35);background:var(--surface-2);color:var(--text);border-radius:.9rem;padding:.65rem .4rem;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+.ak-ans:hover{border-color:var(--gold)}
+.ak-guess{text-align:center;margin-top:.6rem}
+.ak-guess img{width:150px;height:150px;object-fit:cover;border-radius:1.1rem;border:2px solid var(--gold);box-shadow:var(--card-shadow)}
+.ak-namecard{display:flex;align-items:center;justify-content:center;width:150px;height:150px;margin:0 auto;border-radius:1.1rem;border:2px dashed var(--gold);background:var(--surface-2);font-size:1.3rem;font-weight:900;padding:.6rem;text-align:center}
+.ak-guess .ak-gname{font-size:1.3rem;font-weight:900;margin-top:.6rem}
+.ak-pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin-top:.8rem;max-height:300px;overflow:auto}
+.ak-search{width:100%;box-sizing:border-box;margin-top:.8rem}
+
 </style>
 </head>
 <body>
@@ -1242,6 +1296,337 @@ function pzHtml(){
  return '<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(pzT("title"))+'</h3><p class="sub">'+esc(pzT("sub"))+"</p>"+cur+'<button type="button" class="post-btn" onclick="pzStart()">'+esc(pzT("start"))+"</button></div>";
 }
 
+
+/* ============ GAME 1: BLUR GUESS — خمّن الشخصية من الصورة المشوشة ============ */
+var BG_STR={
+ar:{title:"خمّن الشخصية 🎭",sub:"صورة شخصية من ميراكيلوس مخفية وراء تشويش قوي! خمّن من هي من أول نظرة واكسب 100 نقطة، وكل ما طلبت التوضيح نقصت نقاطك. كم شخصية تقدر تعرف؟",clearer:"أوضح شوية 👁️",newChar:"شخصية جديدة 🎲",score:"نقاطي",streak:"سلسلة صح",best:"أحسن سلسلة",stagePts:"هذه المرحلة بـ {p} نقطة",correct:"صح! 🎉 كسبت {p} نقطة",wrong:"غلط! 😅 كانت: ",theAnswer:"الشخصية هي:",start:"العب"},
+en:{title:"Guess the Character 🎭",sub:"A Miraculous character hides behind a heavy blur! Guess who it is at first sight for 100 points — every clarity boost lowers the prize. How many can you name?",clearer:"A bit clearer 👁️",newChar:"New character 🎲",score:"My score",streak:"Streak",best:"Best streak",stagePts:"This stage is worth {p} points",correct:"Correct! 🎉 You won {p} points",wrong:"Wrong! 😅 It was: ",theAnswer:"The character is:",start:"Play"}};
+function bgT(k){var d=BG_STR[S.lang]||BG_STR.en;var s=d[k];if(s==null)s=BG_STR.en[k];if(s==null)s=k;return s;}
+var BG_BLUR=[28,20,13,7,2],BG_PTS=[100,80,60,40,20];
+var BG={cur:null,stage:0,opts:[],over:false,won:false,score:0,streak:0,best:0,pool:null};
+try{var _bg=localStorage.getItem("miraBlurScore");if(_bg){var _bp=JSON.parse(_bg);if(_bp){BG.score=_bp.score||0;BG.best=_bp.best||0;}}}catch(e){}
+function bgSave(){try{localStorage.setItem("miraBlurScore",JSON.stringify({score:BG.score,best:BG.best}));}catch(e){}}
+function bgPool(){
+ if(BG.pool)return BG.pool;
+ var pool=[],seen={};
+ DATA.characters.forEach(function(c){
+  if(!c.image||seen[c.nameAr])return;seen[c.nameAr]=1;
+  pool.push({img:c.image,nameAr:c.aliasAr,nameEn:c.aliasEn});
+ });
+ DATA.kwamis.forEach(function(k){
+  if(!k.image||seen[k.nameAr])return;seen[k.nameAr]=1;
+  pool.push({img:k.image,nameAr:k.nameAr,nameEn:k.nameEn});
+ });
+ BG.pool=pool;return pool;
+}
+function bgName(c){return S.lang==="ar"?c.nameAr:c.nameEn;}
+function bgPaint(){var w=document.getElementById("bgWrap");if(w)w.innerHTML=bgHtml();}
+function bgNew(){
+ var pool=bgPool();if(!pool.length)return;
+ var cur=pool[Math.floor(Math.random()*pool.length)];
+ if(BG.cur&&pool.length>1){var guard=0;while(cur.nameAr===BG.cur.nameAr&&guard<8){cur=pool[Math.floor(Math.random()*pool.length)];guard++;}}
+ BG.cur=cur;BG.stage=0;BG.over=false;BG.won=false;
+ var others=pool.filter(function(c){return c.nameAr!==cur.nameAr;});
+ pzShuffle(others);
+ BG.opts=pzShuffle([cur].concat(others.slice(0,3)));
+ bgPaint();
+}
+function bgClearer(){if(!BG.cur||BG.over||BG.stage>=BG_BLUR.length-1)return;BG.stage++;bgPaint();}
+function bgPick(i){
+ if(!BG.cur||BG.over)return;
+ var pick=BG.opts[i];
+ BG.over=true;
+ if(pick&&pick.nameAr===BG.cur.nameAr){
+  BG.won=true;BG.score+=BG_PTS[BG.stage];BG.streak++;if(BG.streak>BG.best)BG.best=BG.streak;
+ }else{
+  BG.won=false;BG.streak=0;
+ }
+ bgSave();bgPaint();
+}
+function bgHtml(){
+ var h='<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(bgT("title"))+'</h3><p class="sub">'+esc(bgT("sub"))+"</p>";
+ h+='<div class="bg-meta"><span class="bg-chip">'+esc(bgT("score"))+": <b>"+BG.score+'</b></span><span class="bg-chip">'+esc(bgT("streak"))+": <b>"+BG.streak+'</b></span><span class="bg-chip">'+esc(bgT("best"))+": <b>"+BG.best+"</b></span></div>";
+ if(!BG.cur){
+  h+='<div class="bg-row"><button type="button" class="post-btn" onclick="bgNew()">'+esc(bgT("start"))+"</button></div>";
+  return h+"</div>";
+ }
+ var blur=BG.over?0:BG_BLUR[BG.stage];
+ h+='<div class="bg-stage"><img src="'+esc(BG.cur.img)+'" alt="" style="filter:blur('+blur+'px);transform:scale(1.18)"/></div>';
+ if(!BG.over){
+  h+='<p class="pz-prog" style="text-align:center;margin-top:.7rem">'+esc(bgT("stagePts").replace("{p}",String(BG_PTS[BG.stage])))+"</p>";
+  h+='<div class="bg-opts">'+BG.opts.map(function(o,i){return '<button type="button" class="pz-opt" onclick="bgPick('+i+')">'+esc(bgName(o))+"</button>";}).join("")+"</div>";
+  h+='<div class="bg-row">';
+  if(BG.stage<BG_BLUR.length-1)h+='<button type="button" class="mini-btn" onclick="bgClearer()">'+esc(bgT("clearer"))+"</button>";
+  h+='<button type="button" class="mini-btn" onclick="bgNew()">'+esc(bgT("newChar"))+"</button></div>";
+ }else{
+  h+='<div class="bg-reveal"><p class="'+(BG.won?"bg-win":"bg-lose")+'">'+(BG.won?esc(bgT("correct").replace("{p}",String(BG_PTS[BG.stage]))):esc(bgT("wrong")))+'</p><p class="bg-name">'+esc(bgT("theAnswer"))+" "+esc(bgName(BG.cur))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="bgNew()">'+esc(bgT("newChar"))+"</button></div></div>";
+ }
+ return h+"</div>";
+}
+
+/* ============ GAME 2: TIKKI & PLAGG GUESS YOU — تيكي وبلاغ يخمّنون ============ */
+var AK_STR={
+ar:{title:"تيكي وبلاغ يخمّنون 🐞🐾",intro:"فكّر بشخصية من ميراكيلوس… أي وحدة! رئيسية، جانبية، كوامي، حتى اللي ماتوا — وتيكي وبلاغ راح يخمّنونها من أسئلتهم. جاوب بصدق وشوف إذا يقدروا يمسكوك!",start:"ابدأوا التخمين ✨",qOf:"السؤال {a}",thinking:"تيكي وبلاغ يفكرون",guessIs:"خمّنّا! الشخصية هي:",isIt:"صح؟ هي هذي؟",yes:"نعم ✓",no:"لا ✗",ansYes:"نعم",ansProb:"غالباً",ansDk:"ما أعرف",ansProbNo:"غالباً لا",ansNo:"لا",winMsg:"عرفناها! 🎉 تيكي وبلاغ ما ينغلبون بسهولة… جرّب تخبّي عليهم شخصية أصعب!",topTitle:"طيب… وحدة من ذولا الثلاثة؟",none:"ولا وحدة منهم 😤",pickTitle:"زين، علّمنا: مين كنت تفكّر بيه؟",searchPh:"دوّر بالاسم…",thatWas:"كانت:",doneMsg:"المرة الجاية نمسكها أسرع! 😼",again:"العب مرة ثانية",askByT:"تيكي تسأل",askByP:"بلاغ يسأل"},
+en:{title:"Tikki & Plagg Guess You 🐞🐾",intro:"Think of a Miraculous character… any one! Main, side, kwami, even the ones who died — and Tikki & Plagg will guess who it is from their questions. Answer honestly and see if they can catch you!",start:"Start guessing ✨",qOf:"Question {a}",thinking:"Tikki & Plagg are thinking",guessIs:"We guessed! The character is:",isIt:"Right? Is that the one?",yes:"Yes ✓",no:"No ✗",ansYes:"Yes",ansProb:"Probably",ansDk:"Don't know",ansProbNo:"Probably not",ansNo:"No",winMsg:"We got it! 🎉 Tikki & Plagg are not easy to beat… try hiding a harder character!",topTitle:"OK… one of these three?",none:"None of them 😤",pickTitle:"Fine, tell us: who were you thinking of?",searchPh:"Search by name…",thatWas:"It was:",doneMsg:"Next time we will catch it faster! 😼",again:"Play again",askByT:"Tikki asks",askByP:"Plagg asks"}};
+function akT(k){var d=AK_STR[S.lang]||AK_STR.en;var s=d[k];if(s==null)s=AK_STR.en[k];if(s==null)s=k;return s;}
+
+/*AK-ENGINE-START*/
+/* Attribute keys: kw kwami, fem female, adu adult, stu student, her hero, vil villain,
+   hol miraculous holder, mai main, ali alive, par parent, aku akumatized, kno knows a secret identity,
+   bou Bourgeois family, lov in love with Marinette or Adrien, gua guardian, mus musician, ric rich/famous family,
+   blo blonde hair, red red/orange hair, che cheese lover, wvi kwami currently held by a villain,
+   tim time power, tel teleport power, ele elemental power, mis mischievous, emo emotion power, pro protection power.
+   A missing key means false. */
+var AK_DB=[
+{id:"marinette",n:["مارينيت / الدعسوقة","Marinette / Ladybug"],img:"assets/img-0163.webp",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,kno:1,lov:1,gua:1}},
+{id:"adrien",n:["أدريان / القط الأسود","Adrien / Cat Noir"],img:"assets/img-0164.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1}},
+{id:"alya",n:["أليا / رينا روج","Alya / Rena Rouge"],img:"assets/img-0169.jpg",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1}},
+{id:"nino",n:["نينو / كاراباس","Nino / Carapace"],img:"assets/img-0170.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,mus:1,pro:1}},
+{id:"chloe",n:["كلوي / كوين بي","Chloé / Queen Bee"],img:"assets/img-0171.jpg",tg:{fem:1,stu:1,her:1,vil:1,hol:1,mai:1,ali:1,aku:1,lov:1,bou:1,ric:1,blo:1}},
+{id:"kagami",n:["كاغامي / ريوكو","Kagami / Ryuko"],img:"assets/img-0173.jpg",tg:{fem:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,ric:1,ele:1}},
+{id:"luka",n:["لوكا / فايبريون","Luka / Viperion"],img:"assets/img-0172.jpg",tg:{her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,mus:1}},
+{id:"zoe",n:["زوي / فيسبيريا","Zoé / Vesperia"],img:"assets/img-0174.webp",tg:{fem:1,stu:1,her:1,hol:1,ali:1,bou:1,ric:1,blo:1}},
+{id:"sabrina",n:["سابرينا / مس هاوند","Sabrina / Miss Hound"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1}},
+{id:"rose",n:["روز / بيجيلا","Rose / Pigella"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1,blo:1}},
+{id:"juleka",n:["جوليكا / النمرة البنفسجية","Juleka / Purple Tigress"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1}},
+{id:"mylene",n:["ميلين / بوليماوس","Mylène / Polymouse"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,blo:1}},
+{id:"ivan",n:["إيفان / مينوتوروكس","Ivan / Minotaurox"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mus:1}},
+{id:"kim",n:["كيم / الملك القرد","Kim / King Monkey"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mis:1}},
+{id:"max",n:["ماكس / بيغاسوس","Max / Pegasus"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,tel:1}},
+{id:"alix",n:["أليكس / بانيكس","Alix / Bunnyx"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1,tim:1}},
+{id:"nathaniel",n:["ناثانيال","Nathaniel"],img:null,tg:{stu:1,ali:1,aku:1,lov:1,red:1}},
+{id:"marc",n:["مارك","Marc"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1}},
+{id:"lila",n:["ليلا / كريساليس","Lila / Chrysalis"],img:"assets/img-0177.jpg",tg:{fem:1,stu:1,vil:1,hol:1,mai:1,ali:1,aku:1}},
+{id:"gabriel",n:["غابرييل / هوك موث","Gabriel / Hawk Moth"],img:"assets/img-0167.jpg",tg:{adu:1,vil:1,hol:1,mai:1,par:1,aku:1,kno:1,ric:1}},
+{id:"emilie",n:["إميلي أغريست","Emilie Agreste"],img:null,tg:{fem:1,adu:1,hol:1,par:1,ric:1,blo:1}},
+{id:"nathalie",n:["ناتالي / مايورا","Nathalie / Mayura"],img:"assets/img-0175.jpg",tg:{fem:1,adu:1,vil:1,hol:1,mai:1,ali:1,aku:1,red:1,emo:1}},
+{id:"tom",n:["توم دوبان","Tom Dupain"],img:null,tg:{adu:1,ali:1,par:1,aku:1}},
+{id:"sabine",n:["سابين تشينغ","Sabine Cheng"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1}},
+{id:"andre",n:["أندريه بورجوا","André Bourgeois"],img:null,tg:{adu:1,ali:1,par:1,aku:1,bou:1,ric:1}},
+{id:"audrey",n:["أودري بورجوا","Audrey Bourgeois"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,bou:1,ric:1,blo:1}},
+{id:"jagged",n:["جاغد ستون","Jagged Stone"],img:null,tg:{adu:1,ali:1,par:1,aku:1,mus:1}},
+{id:"fu",n:["المعلم فو","Master Fu"],img:"assets/img-0178.png",tg:{adu:1,mai:1,ali:1,kno:1,gua:1}},
+{id:"suhan",n:["سو-هان","Su-Han"],img:null,tg:{adu:1,ali:1,kno:1,gua:1}},
+{id:"felix",n:["فيليكس / أرغوس","Felix / Argos"],img:null,tg:{vil:1,hol:1,mai:1,ali:1,kno:1,ric:1,blo:1,emo:1}},
+{id:"amelie",n:["أميلي غراهام دي فانيلي","Amelie Graham de Vanily"],img:null,tg:{fem:1,adu:1,ali:1,par:1,ric:1,blo:1}},
+{id:"roger",n:["روجر رينكومبريكس","Roger Raincomprix"],img:null,tg:{adu:1,ali:1,par:1,aku:1,blo:1}},
+{id:"ondine",n:["أوندين","Ondine"],img:null,tg:{fem:1,stu:1,ali:1}},
+{id:"mireille",n:["ميراي كاكيه","Mireille Caquet"],img:null,tg:{fem:1,ali:1}},
+{id:"tikki",n:["تيكي","Tikki"],img:"assets/img-0179.webp",tg:{kw:1,fem:1,mai:1,ali:1,kno:1}},
+{id:"plagg",n:["بلاغ","Plagg"],img:"assets/img-0180.webp",tg:{kw:1,mai:1,ali:1,kno:1,che:1,mis:1}},
+{id:"nooroo",n:["نورو","Nooroo"],img:"assets/img-0181.webp",tg:{kw:1,ali:1,wvi:1}},
+{id:"duusu",n:["دوسو","Duusu"],img:"assets/img-0182.webp",tg:{kw:1,ali:1,wvi:1,emo:1}},
+{id:"wayzz",n:["وايز","Wayzz"],img:"assets/img-0184.jpg",tg:{kw:1,ali:1,kno:1,pro:1}},
+{id:"trixx",n:["تريكس","Trixx"],img:"assets/img-0183.png",tg:{kw:1,ali:1}},
+{id:"sass",n:["ساس","Sass"],img:"assets/img-0186.png",tg:{kw:1,ali:1,kno:1}},
+{id:"pollen",n:["بولين","Pollen"],img:"assets/img-0185.png",tg:{kw:1,fem:1,ali:1}},
+{id:"longg",n:["لونغ","Longg"],img:"assets/img-0187.jpg",tg:{kw:1,fem:1,ali:1,ele:1}},
+{id:"fluff",n:["فلاف","Fluff"],img:"assets/img-0188.png",tg:{kw:1,fem:1,ali:1,tim:1}},
+{id:"kaalki",n:["كالكي","Kaalki"],img:"assets/img-0189.png",tg:{kw:1,fem:1,ali:1,tel:1}},
+{id:"xuppu",n:["زوبو","Xuppu"],img:"assets/img-0190.png",tg:{kw:1,ali:1,mis:1}}
+];
+var AK_QS=[
+{a:"kw",by:"tikki",q:{ar:"الشخصية اللي ببالك… كوامي؟ يعني كائن صغير يطير ويسكن بقلادة أو خاتم؟",en:"Is your character a kwami? A tiny flying creature living in a jewel?"}},
+{a:"fem",by:"plagg",q:{ar:"هي بنت؟",en:"Is it a girl?"}},
+{a:"adu",by:"tikki",q:{ar:"الشخصية كبيرة بالعمر؟ يعني مو طالب مدرسة، من الكبار؟",en:"Is the character an adult, not a school student?"}},
+{a:"stu",by:"plagg",q:{ar:"يروح للمدرسة؟ طالب يعني، عنده واجبات واختبارات وهموم؟",en:"Do they go to school? A student, with homework and exams?"}},
+{a:"her",by:"tikki",q:{ar:"يحمل ميراكيلوس ويقاتل ويّا ليدي باغ والقط الأسود لأجل الخير؟",en:"Do they hold a Miraculous and fight for good beside Ladybug and Cat Noir?"}},
+{a:"vil",by:"plagg",q:{ar:"هو من الأشرار؟ يشتغل ضد الأبطال أو ويّا هوك موث؟",en:"Are they a villain? Working against the heroes or with Hawk Moth?"}},
+{a:"hol",by:"tikki",q:{ar:"حمل ميراكيلوس بحياته؟ أي واحد — حتى لو كان شرير أو حملها مرة وحدة بس؟",en:"Have they ever held a Miraculous? Any one — even as a villain, even just once?"}},
+{a:"mai",by:"plagg",q:{ar:"شخصية رئيسية؟ نشوفها تقريباً كل حلقة وما يستغني عنها المسلسل؟",en:"Are they a main character, seen in almost every episode?"}},
+{a:"ali",by:"tikki",q:{ar:"الشخصية عايشة؟ ما ماتت بقصة المسلسل؟",en:"Is the character alive? They did not die in the story?"}},
+{a:"par",by:"plagg",q:{ar:"هو أب أو أم لشخصية نعرفها؟",en:"Are they a parent of a character we know?"}},
+{a:"aku",by:"tikki",q:{ar:"اتعرض لأكوما قبل؟ يعني هوك موث حوّله لشرير مؤقت مرة على الأقل؟",en:"Were they ever akumatized? Turned into a temporary villain by Hawk Moth at least once?"}},
+{a:"kno",by:"plagg",q:{ar:"يعرف سر كبير… الهوية الحقيقية لليدي باغ أو القط الأسود؟",en:"Do they know a big secret… the true identity of Ladybug or Cat Noir?"}},
+{a:"bou",by:"tikki",q:{ar:"من عائلة بورجوا؟ عائلة العمدة الغنية؟",en:"Are they from the Bourgeois family, the rich mayor family?"}},
+{a:"lov",by:"plagg",q:{ar:"قلبه مشغول… واقع بحب مارينيت أو أدريان؟",en:"Is their heart taken… in love with Marinette or Adrien?"}},
+{a:"gua",by:"tikki",q:{ar:"هو حارس علبة الميراكيلوس؟ أو كان حارسها بيوم من الأيام؟",en:"Are they a Guardian of the Miracle Box, or were they once?"}},
+{a:"mus",by:"plagg",q:{ar:"موسيقي؟ يعزف، يغني، أو يشتغل دي جي؟",en:"Are they musical? Playing an instrument, singing, or DJing?"}},
+{a:"ric",by:"tikki",q:{ar:"من عائلة غنية أو مشهورة بباريس؟",en:"Are they from a rich or famous Parisian family?"}},
+{a:"blo",by:"plagg",q:{ar:"شعره أشقر؟",en:"Is their hair blonde?"}},
+{a:"red",by:"tikki",q:{ar:"شعره أحمر أو برتقالي؟",en:"Is their hair red or orange?"}},
+{a:"che",by:"plagg",q:{ar:"يعشق الجبن عشق مو طبيعي؟ يعني… مثلي؟ 🧀",en:"Do they love cheese with an unnatural passion? Like… me? 🧀"}},
+{a:"wvi",by:"tikki",q:{ar:"هذا الكوامي حالياً بيد شرير؟ محبوس عند الأشرار؟",en:"Is this kwami currently in a villain hands, held by the bad side?"}},
+{a:"tim",by:"plagg",q:{ar:"قوته مرتبطة بالزمن؟ سفر عبر الوقت وأشياء تخوف؟",en:"Is their power tied to time? Time travel and scary loops?"}},
+{a:"tel",by:"tikki",q:{ar:"يقدر يفتح بوابات وينتقل لأي مكان بلحظة؟",en:"Can they open portals and teleport anywhere in a blink?"}},
+{a:"ele",by:"plagg",q:{ar:"قوته من عناصر الطبيعة؟ برق وماي ونار ورياح؟",en:"Is their power elemental? Lightning, water, fire and wind?"}},
+{a:"mis",by:"tikki",q:{ar:"مشاغب؟ يحب المقالب والفوضى ويضحك على الكل؟",en:"Are they mischievous? Loving pranks, chaos and a good laugh?"}},
+{a:"emo",by:"plagg",q:{ar:"قوته تشتغل على مشاعر الناس؟ يحس بيهم ويأثر عليهم؟",en:"Does their power work on people emotions, sensing and shaping them?"}},
+{a:"pro",by:"tikki",q:{ar:"قوته حماية؟ درع وصدّ وحماية للناس اللي حوله؟",en:"Is their power about protection? Shields and guarding others?"}}
+];
+function akTag(c,a){return !!c.tg[a];}
+function akFreshState(){
+ var st={scores:{},asked:{},n:0,excluded:{},rejected:0,extra:0};
+ AK_DB.forEach(function(c){st.scores[c.id]=0;});
+ return st;
+}
+function akRanked(st){
+ var arr=AK_DB.map(function(c,i){return {c:c,s:st.scores[c.id],i:i,ex:!!st.excluded[c.id]};});
+ arr.sort(function(x,y){return (y.s-x.s)||(x.i-y.i);});
+ return arr;
+}
+function akApply(st,attr,val){
+ if(!val)return;
+ AK_DB.forEach(function(c){st.scores[c.id]+=val*(akTag(c,attr)?1:-1);});
+}
+function akPickQuestion(st){
+ var ranked=akRanked(st).filter(function(r){return !r.ex;});
+ if(!ranked.length)return null;
+ var top=ranked[0].s;
+ var cands=ranked.filter(function(r){return r.s>=top-4;});
+ var best=null,bestScore=null;
+ for(var qi=0;qi<AK_QS.length;qi++){
+  var a=AK_QS[qi].a;
+  if(st.asked[a])continue;
+  var t=0,f=0;
+  cands.forEach(function(r){if(akTag(r.c,a))t++;else f++;});
+  if(!t||!f)continue;
+  var d=Math.abs(t-f);
+  if(bestScore===null||d<bestScore){bestScore=d;best=a;}
+ }
+ return best;
+}
+function akShouldGuess(st){
+ var ranked=akRanked(st).filter(function(r){return !r.ex;});
+ if(!ranked.length)return false;
+ if(ranked.length===1)return st.n>=3;
+ if(st.n<6)return false;
+ return (ranked[0].s-ranked[1].s)>=3.5&&ranked[0].s>0;
+}
+/*AK-ENGINE-END*/
+
+var AK={mode:"intro",st:null,q:null,guessId:null,filter:""};
+function akName(c){return S.lang==="ar"?c.n[0]:c.n[1];}
+function akById(id){var f=AK_DB.filter(function(c){return c.id===id;});return f[0]||null;}
+function akPaint(){var w=document.getElementById("akWrap");if(w)w.innerHTML=akHtml();}
+function akStart(){
+ AK.st=akFreshState();AK.guessId=null;AK.filter="";
+ AK.q=akPickQuestion(AK.st);
+ AK.mode=AK.q?"ask":"guess";
+ if(AK.mode==="guess")AK.guessId=akRanked(AK.st)[0].c.id;
+ akPaint();
+}
+function akMakeGuess(){
+ var ranked=akRanked(AK.st).filter(function(r){return !r.ex;});
+ if(ranked.length){AK.guessId=ranked[0].c.id;AK.mode="guess";}
+ else{AK.mode="top3";}
+ akPaint();
+}
+function akAnswer(val){
+ if(AK.mode!=="ask"||!AK.st||!AK.q)return;
+ var st=AK.st;
+ akApply(st,AK.q,val);
+ st.asked[AK.q]=true;st.n++;
+ if(st.rejected>0){
+  st.extra++;
+  if(st.extra>=5){AK.mode="top3";akPaint();return;}
+ }else{
+  if(akShouldGuess(st)||st.n>=20){akMakeGuess();return;}
+ }
+ var nq=akPickQuestion(st);
+ if(!nq){
+  if(st.rejected>0){AK.mode="top3";akPaint();}
+  else akMakeGuess();
+  return;
+ }
+ AK.q=nq;akPaint();
+}
+function akGuessYes(){AK.mode="win";akPaint();}
+function akGuessNo(){
+ if(!AK.st||!AK.guessId)return;
+ AK.st.excluded[AK.guessId]=true;AK.st.rejected++;
+ if(AK.st.rejected>=2){AK.mode="top3";akPaint();return;}
+ AK.st.extra=0;
+ var nq=akPickQuestion(AK.st);
+ if(!nq){AK.mode="top3";akPaint();return;}
+ AK.q=nq;AK.mode="ask";akPaint();
+}
+function akTopPick(id){AK.guessId=id;AK.mode="win";akPaint();}
+function akNoneTop(){AK.mode="pick";AK.filter="";akPaint();}
+function akPickFromList(id){AK.guessId=id;AK.mode="done";akPaint();}
+function akFilterList(v){
+ AK.filter=v;
+ var el=document.getElementById("akPickList");
+ if(el)el.innerHTML=akPickListHtml();
+}
+function akPickListHtml(){
+ var q=(AK.filter||"").trim().toLowerCase();
+ var list=AK_DB.filter(function(c){
+  if(!q)return true;
+  return c.n[0].toLowerCase().indexOf(q)>-1||c.n[1].toLowerCase().indexOf(q)>-1;
+ });
+ if(!list.length)return '<p class="sub">…</p>';
+ return list.map(function(c){return '<button type="button" class="pz-opt" onclick="akPickFromList(\''+c.id+'\')">'+esc(akName(c))+"</button>";}).join("");
+}
+function akStageHtml(cls){
+ var tk=pzChar("tikki"),pg=pzChar("plagg");
+ var tImg=tk?tk.image:"assets/img-0179.webp",pImg=pg?pg.image:"assets/img-0180.webp";
+ return '<div class="ak-stage '+cls+'"><span class="ak-spark s1"></span><span class="ak-spark s2"></span><span class="ak-spark s3"></span>'
+  +'<div class="ak-kwami tikki ak-float-a"><img src="'+esc(tImg)+'" alt="Tikki"/><span>'+(S.lang==="ar"?"تيكي":"Tikki")+"</span></div>"
+  +'<div class="ak-kwami plagg ak-float-b"><img src="'+esc(pImg)+'" alt="Plagg"/><span>'+(S.lang==="ar"?"بلاغ":"Plagg")+"</span></div></div>";
+}
+function akCardHtml(c){
+ if(c.img)return '<img src="'+esc(c.img)+'" alt="'+esc(akName(c))+'"/>';
+ return '<div class="ak-namecard">'+esc(akName(c))+"</div>";
+}
+function akHtml(){
+ var h='<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(akT("title"))+"</h3>";
+ if(AK.mode==="intro"){
+  h+=akStageHtml("");
+  h+='<p class="sub">'+esc(akT("intro"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("start"))+"</button></div>";
+  return h+"</div>";
+ }
+ if(AK.mode==="ask"){
+  var q=AK_QS.filter(function(x){return x.a===AK.q;})[0];
+  var pct=Math.min(100,Math.round(AK.st.n/20*100));
+  h+=akStageHtml("thinking");
+  h+='<p class="pz-prog">'+esc(akT("qOf").replace("{a}",String(AK.st.n+1)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+"</p>";
+  h+='<div class="pz-bar"><i style="width:'+pct+'%"></i></div>';
+  if(q){
+   h+='<div class="ak-bubble"><p class="ak-who">'+esc(q.by==="tikki"?akT("askByT"):akT("askByP"))+'</p><p class="ak-q">'+esc(S.lang==="ar"?q.q.ar:q.q.en)+"</p></div>";
+   h+='<div class="ak-answers">'
+    +'<button type="button" class="ak-ans" onclick="akAnswer(1)">'+esc(akT("ansYes"))+"</button>"
+    +'<button type="button" class="ak-ans" onclick="akAnswer(0.5)">'+esc(akT("ansProb"))+"</button>"
+    +'<button type="button" class="ak-ans" onclick="akAnswer(0)">'+esc(akT("ansDk"))+"</button>"
+    +'<button type="button" class="ak-ans" onclick="akAnswer(-0.5)">'+esc(akT("ansProbNo"))+"</button>"
+    +'<button type="button" class="ak-ans" onclick="akAnswer(-1)">'+esc(akT("ansNo"))+"</button></div>";
+  }
+  return h+"</div>";
+ }
+ if(AK.mode==="guess"){
+  var g=akById(AK.guessId);
+  h+=akStageHtml("");
+  h+='<div class="ak-guess"><p class="ak-q">'+esc(akT("guessIs"))+'</p>'+akCardHtml(g)+'<p class="ak-gname">'+esc(akName(g))+'</p><p class="sub">'+esc(akT("isIt"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akGuessYes()">'+esc(akT("yes"))+'</button><button type="button" class="mini-btn" onclick="akGuessNo()">'+esc(akT("no"))+"</button></div></div>";
+  return h+"</div>";
+ }
+ if(AK.mode==="win"){
+  var w2=akById(AK.guessId);
+  h+=akStageHtml("happy");
+  h+='<div class="ak-guess">'+akCardHtml(w2)+'<p class="ak-gname">'+esc(akName(w2))+'</p><p class="bg-win">'+esc(akT("winMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
+  return h+"</div>";
+ }
+ if(AK.mode==="top3"){
+  var top=akRanked(AK.st).filter(function(r){return !r.ex;}).slice(0,3);
+  h+=akStageHtml("thinking");
+  h+='<p class="ak-q" style="margin-top:.6rem">'+esc(akT("topTitle"))+'</p><div class="pz-opts" style="margin-top:.7rem">'
+   +top.map(function(r){return '<button type="button" class="pz-opt" onclick="akTopPick(\''+r.c.id+'\')">'+esc(akName(r.c))+"</button>";}).join("")
+   +'<button type="button" class="pz-opt" onclick="akNoneTop()">'+esc(akT("none"))+"</button></div>";
+  return h+"</div>";
+ }
+ if(AK.mode==="pick"){
+  h+=akStageHtml("");
+  h+='<p class="ak-q" style="margin-top:.6rem">'+esc(akT("pickTitle"))+'</p><input type="text" class="field ak-search" placeholder="'+esc(akT("searchPh"))+'" oninput="akFilterList(this.value)"/><div class="ak-pick-list" id="akPickList">'+akPickListHtml()+"</div>";
+  return h+"</div>";
+ }
+ if(AK.mode==="done"){
+  var d2=akById(AK.guessId);
+  h+=akStageHtml("happy");
+  h+='<div class="ak-guess">'+akCardHtml(d2)+'<p class="ak-gname">'+esc(akT("thatWas"))+" "+esc(akName(d2))+'</p><p class="sub">'+esc(akT("doneMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
+  return h+"</div>";
+ }
+ return h+"</div>";
+}
+
 /* ---- private per-user profiles: profiles/{uid}, readable only by its owner.
         The email address is never displayed and never stored. ---- */
 var PROF={uid:null,synced:false,doc:null};
@@ -1656,6 +2041,8 @@ function quizRestart(){S.quiz={round:buildRound(),idx:0,picked:null,score:0,done
 function viewMore(){
  var h='<div style="margin-top:1.25rem"><h2 class="sec-title big">'+esc(t("moreTitle"))+"</h2>";
  h+='<div id="pzWrap">'+pzHtml()+"</div>";
+ h+='<div id="bgWrap">'+bgHtml()+"</div>";
+ h+='<div id="akWrap">'+akHtml()+"</div>";
  h+='<h3 class="sec-title" style="margin-top:1.5rem;font-size:1.15rem">'+esc(t("galleryTitle"))+'</h3><p class="sub">'+esc(t("gallerySub"))+'</p><ul class="gal-grid">';
  h+=DATA.gallery.map(function(g,i){return '<li><button type="button" class="gal-btn card-lift'+(S.bg===i?" on":"")+'" aria-pressed="'+(S.bg===i)+'" aria-label="'+esc(t("setBg"))+": "+esc(g.label)+'" onclick="pickBg('+i+')"><img src="'+esc(g.src)+'" alt="'+esc(g.label)+'" loading="lazy"/><span>'+esc(g.label)+(S.bg===i?' <em>• '+esc(t("currentBg"))+"</em>":"")+"</span></button></li>";}).join("");
  h+="</ul>";
