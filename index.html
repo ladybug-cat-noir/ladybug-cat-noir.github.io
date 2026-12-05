@@ -637,27 +637,33 @@ body.intro-lock{overflow:hidden}
 .bg-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:.9rem;align-items:center}
 
 /* ============ GAME 2: TIKKI & PLAGG GUESS (تيكي وبلاغ يخمّنون) ============ */
-.ak-stage{position:relative;height:150px;margin-top:.4rem}
-.ak-kwami{position:absolute;top:8px;width:104px;text-align:center}
-.ak-kwami.tikki{inset-inline-start:6%}
-.ak-kwami.plagg{inset-inline-end:6%}
-.ak-kwami img{width:88px;height:88px;object-fit:cover;border-radius:999px;border:3px solid var(--border);box-shadow:var(--card-shadow);background:var(--surface-2)}
-.ak-kwami.tikki img{border-color:var(--accent)}
-.ak-kwami.plagg img{border-color:#3a3f4a}
-.ak-kwami span{display:block;margin-top:.25rem;font-size:.78rem;font-weight:900;color:var(--dim)}
-.ak-float-a{animation:akFloatA 3.2s ease-in-out infinite}
-.ak-float-b{animation:akFloatB 3.9s ease-in-out infinite}
-@keyframes akFloatA{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-13px) rotate(3deg)}}
-@keyframes akFloatB{0%,100%{transform:translateY(-6px) rotate(3deg)}50%{transform:translateY(7px) rotate(-3deg)}}
-.ak-stage.thinking .ak-float-a{animation-duration:1.1s}
-.ak-stage.thinking .ak-float-b{animation-duration:1.3s}
-.ak-stage.happy .ak-kwami{animation:akBounce .55s ease-in-out infinite alternate}
-@keyframes akBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-16px) scale(1.05)}}
-.ak-spark{position:absolute;width:7px;height:7px;border-radius:999px;background:var(--gold);opacity:.85;animation:akSpark 2.4s ease-in-out infinite}
+.ak-stage{position:relative;height:168px;margin-top:.4rem;overflow:hidden}
+.ak-fly{position:absolute;left:0;top:0;width:96px;text-align:center;will-change:transform;pointer-events:none;z-index:2}
+.ak-fly .ak-flip{display:block;transition:transform .3s ease}
+.ak-fly .ak-bob{display:block;animation:akBob 2.6s ease-in-out infinite}
+.ak-fly.plagg .ak-bob{animation-duration:3.2s;animation-delay:.5s}
+.ak-fly img{width:84px;height:84px;object-fit:cover;border-radius:999px;border:3px solid var(--border);box-shadow:var(--card-shadow);background:var(--surface-2);transition:transform .08s ease}
+.ak-fly.tikki img{border-color:var(--accent)}
+.ak-fly.plagg img{border-color:#3a3f4a}
+.ak-fly.blink img{transform:scaleY(.78)}
+.ak-fly .ak-kname{display:block;margin-top:.2rem;font-size:.78rem;font-weight:900;color:var(--dim)}
+.ak-fly.spin .ak-flip{animation:akSpin .7s ease-in-out}
+.ak-fly.shake .ak-flip{animation:akShake .4s ease-in-out}
+.ak-fly.yum .ak-bob{animation:akYum .3s ease-in-out 2}
+@keyframes akBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes akSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes akShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes akYum{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
+.ak-stage.droop .ak-fly{filter:saturate(.65) brightness(.94)}
+.ak-spark{position:absolute;width:7px;height:7px;border-radius:999px;background:var(--gold);opacity:.85;animation:akSpark 2.4s ease-in-out infinite;z-index:1}
 .ak-spark.s1{top:16px;left:47%}
 .ak-spark.s2{top:64px;left:52%;animation-delay:.7s;background:var(--accent-2)}
 .ak-spark.s3{top:34px;left:57%;animation-delay:1.3s}
+.ak-stage.celebrate .ak-spark{animation-duration:.65s}
 @keyframes akSpark{0%,100%{transform:translateY(0) scale(.7);opacity:.35}50%{transform:translateY(-10px) scale(1.15);opacity:.95}}
+.ak-cheese{position:absolute;left:0;top:0;font-size:30px;line-height:1;transition:opacity .35s ease;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.ak-say{min-height:3.4rem}
+.ak-say:empty{display:none}
 .ak-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:999px;background:var(--gold);animation:akDot 1s ease-in-out infinite}
 .ak-dots i:nth-child(2){animation-delay:.18s}.ak-dots i:nth-child(3){animation-delay:.36s}
 @keyframes akDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
@@ -674,6 +680,7 @@ body.intro-lock{overflow:hidden}
 .ak-guess .ak-gname{font-size:1.3rem;font-weight:900;margin-top:.6rem}
 .ak-pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin-top:.8rem;max-height:300px;overflow:auto}
 .ak-search{width:100%;box-sizing:border-box;margin-top:.8rem}
+@media (prefers-reduced-motion: reduce){.ak-fly .ak-bob{animation:none}.ak-spark{animation:none}}
 
 /* ============ NEWSFEED: أخبار الحلقات القادمة ============ */
 .nf-meta{display:flex;align-items:center;gap:.55rem;margin-bottom:.45rem}
@@ -1400,42 +1407,42 @@ function akT(k){var d=AK_STR[S.lang]||AK_STR.en;var s=d[k];if(s==null)s=AK_STR.e
    str super strength, obj object fetch/create power, dis disability.
    A missing key means false. */
 var AK_DB=[
-{id:"marinette",n:["مارينيت / الدعسوقة","Marinette / Ladybug"],img:"assets/img-0163.webp",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,kno:1,lov:1,gua:1,dup:1,cre:1,fash:1}},
-{id:"adrien",n:["أدريان / القط الأسود","Adrien / Cat Noir"],img:"assets/img-0164.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,des:1,agf:1,fash:1}},
-{id:"alya",n:["أليا / رينا روج","Alya / Rena Rouge"],img:"assets/img-0169.jpg",tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,ill:1,gls:1}},
+{id:"marinette",n:["مارينيت / الدعسوقة","Marinette / Ladybug"],img:"assets/img-0163.webp",aka:["ليدي باغ","Ladybug","مارينيت دوبان تشينغ"],tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,kno:1,lov:1,gua:1,dup:1,cre:1,fash:1}},
+{id:"adrien",n:["أدريان / القط الأسود","Adrien / Cat Noir"],img:"assets/img-0164.jpg",aka:["كات نوار","Cat Noir"],tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,des:1,agf:1,fash:1}},
+{id:"alya",n:["أليا / رينا روج","Alya / Rena Rouge"],img:"assets/img-0169.jpg",aka:["علياء","عليا","رينا روج"],tg:{fem:1,stu:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,ill:1,gls:1}},
 {id:"nino",n:["نينو / كاراباس","Nino / Carapace"],img:"assets/img-0170.jpg",tg:{stu:1,her:1,hol:1,mai:1,ali:1,aku:1,mus:1,pro:1}},
 {id:"chloe",n:["كلوي / كوين بي","Chloé / Queen Bee"],img:"assets/img-0171.jpg",tg:{fem:1,stu:1,her:1,vil:1,hol:1,mai:1,ali:1,aku:1,lov:1,bou:1,ric:1,blo:1,ven:1}},
-{id:"kagami",n:["كاغامي / ريوكو","Kagami / Ryuko"],img:"assets/img-0173.jpg",tg:{fem:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,ric:1,ele:1,spt:1}},
+{id:"kagami",n:["كاغامي / ريوكو","Kagami / Ryuko"],img:"assets/img-0173.jpg",aka:["كاجامي","تسوروجي","Kagami"],tg:{fem:1,her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,ric:1,ele:1,spt:1}},
 {id:"luka",n:["لوكا / فايبريون","Luka / Viperion"],img:"assets/img-0172.jpg",tg:{her:1,hol:1,mai:1,ali:1,aku:1,kno:1,lov:1,mus:1}},
 {id:"zoe",n:["زوي / فيسبيريا","Zoé / Vesperia"],img:"assets/img-0174.webp",tg:{fem:1,stu:1,her:1,hol:1,ali:1,bou:1,ric:1,blo:1,ven:1}},
 {id:"sabrina",n:["سابرينا / مس هاوند","Sabrina / Miss Hound"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1,gls:1}},
 {id:"rose",n:["روز / بيجيلا","Rose / Pigella"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1,blo:1}},
 {id:"juleka",n:["جوليكا / النمرة البنفسجية","Juleka / Purple Tigress"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,mus:1,str:1}},
-{id:"mylene",n:["ميلين / بوليماوس","Mylène / Polymouse"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,blo:1,siz:1}},
+{id:"mylene",n:["ميلين / بوليماوس","Mylène / Polymouse"],img:null,aka:["بوليموس"],tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,blo:1,siz:1}},
 {id:"ivan",n:["إيفان / مينوتوروكس","Ivan / Minotaurox"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mus:1,pro:1}},
-{id:"kim",n:["كيم / الملك القرد","Kim / King Monkey"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,mis:1,spt:1}},
-{id:"max",n:["ماكس / بيغاسوس","Max / Pegasus"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,tel:1,gls:1,tec:1}},
+{id:"kim",n:["كيم / الملك القرد","Kim / King Monkey"],img:null,aka:["كينج مونكي"],tg:{stu:1,her:1,hol:1,ali:1,aku:1,mis:1,spt:1}},
+{id:"max",n:["ماكس / بيغاسوس","Max / Pegasus"],img:null,aka:["بيجاسوس"],tg:{stu:1,her:1,hol:1,ali:1,aku:1,tel:1,gls:1,tec:1}},
 {id:"alix",n:["أليكس / بانيكس","Alix / Bunnyx"],img:null,tg:{fem:1,stu:1,her:1,hol:1,ali:1,aku:1,red:1,tim:1,spt:1}},
 {id:"nathaniel",n:["ناثانيال / كابريكيد","Nathaniel / Caprikid"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,lov:1,red:1,art:1,obj:1}},
 {id:"marc",n:["مارك / روستر بولد","Marc / Rooster Bold"],img:null,tg:{stu:1,her:1,hol:1,ali:1,aku:1,art:1}},
-{id:"lila",n:["ليلا / سيريس — كريساليس","Lila / Cerise — Chrysalis"],img:"assets/img-0177.jpg",tg:{fem:1,stu:1,vil:1,hol:1,mai:1,ali:1,aku:1}},
-{id:"gabriel",n:["غابرييل / هوك موث","Gabriel / Hawk Moth"],img:"assets/img-0167.jpg",tg:{adu:1,vil:1,hol:1,mai:1,par:1,aku:1,kno:1,ric:1,agf:1,fash:1}},
+{id:"lila",n:["ليلا / سيريس — كريساليس","Lila / Cerise — Chrysalis"],img:"assets/img-0177.jpg",aka:["سيريز","كريساليس","Chrysalis","ليلا روسي"],tg:{fem:1,stu:1,vil:1,hol:1,mai:1,ali:1,aku:1}},
+{id:"gabriel",n:["غابرييل / هوك موث","Gabriel / Hawk Moth"],img:"assets/img-0167.jpg",aka:["هوك موس","مونارك","Monarch","جابرييل"],tg:{adu:1,vil:1,hol:1,mai:1,par:1,aku:1,kno:1,ric:1,agf:1,fash:1}},
 {id:"emilie",n:["إميلي أغريست","Emilie Agreste"],img:null,tg:{fem:1,adu:1,hol:1,par:1,ric:1,blo:1,agf:1}},
-{id:"nathalie",n:["ناتالي / مايورا","Nathalie / Mayura"],img:"assets/img-0175.jpg",tg:{fem:1,adu:1,vil:1,hol:1,mai:1,ali:1,aku:1,red:1,emo:1,gls:1}},
+{id:"nathalie",n:["ناتالي / مايورا","Nathalie / Mayura"],img:"assets/img-0175.jpg",aka:["ناثالي","مايورا"],tg:{fem:1,adu:1,vil:1,hol:1,mai:1,ali:1,aku:1,red:1,emo:1,gls:1}},
 {id:"tom",n:["توم دوبان","Tom Dupain"],img:null,tg:{adu:1,ali:1,par:1,aku:1,food:1,dup:1}},
 {id:"sabine",n:["سابين تشينغ","Sabine Cheng"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,dup:1}},
 {id:"andre",n:["أندريه بورجوا","André Bourgeois"],img:null,tg:{adu:1,ali:1,par:1,aku:1,bou:1,ric:1}},
 {id:"audrey",n:["أودري بورجوا","Audrey Bourgeois"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,bou:1,ric:1,blo:1,fash:1}},
-{id:"jagged",n:["جاغد ستون","Jagged Stone"],img:null,tg:{adu:1,ali:1,par:1,aku:1,mus:1}},
-{id:"fu",n:["المعلم فو","Master Fu"],img:"assets/img-0178.png",tg:{adu:1,mai:1,ali:1,kno:1,gua:1,eld:1,gry:1}},
-{id:"suhan",n:["سو-هان","Su-Han"],img:null,tg:{adu:1,ali:1,kno:1,gua:1,eld:1,gry:1}},
-{id:"felix",n:["فيليكس / أرغوس","Felix / Argos"],img:null,tg:{vil:1,hol:1,mai:1,ali:1,kno:1,ric:1,blo:1,emo:1,agf:1}},
+{id:"jagged",n:["جاغد ستون","Jagged Stone"],img:null,aka:["جاجد"],tg:{adu:1,ali:1,par:1,aku:1,mus:1}},
+{id:"fu",n:["المعلم فو","Master Fu"],img:"assets/img-0178.png",aka:["ماستر فو","Master Fu"],tg:{adu:1,mai:1,ali:1,kno:1,gua:1,eld:1,gry:1}},
+{id:"suhan",n:["سو-هان","Su-Han"],img:null,aka:["سوهان","Su-Han"],tg:{adu:1,ali:1,kno:1,gua:1,eld:1,gry:1}},
+{id:"felix",n:["فيليكس / أرغوس","Felix / Argos"],img:null,aka:["فيلكس","ارجوس","Felix"],tg:{vil:1,hol:1,mai:1,ali:1,kno:1,ric:1,blo:1,emo:1,agf:1}},
 {id:"amelie",n:["أميلي غراهام دي فانيلي","Amelie Graham de Vanily"],img:null,tg:{fem:1,adu:1,ali:1,par:1,ric:1,blo:1,agf:1}},
 {id:"roger",n:["روجر رينكومبريكس","Roger Raincomprix"],img:null,tg:{adu:1,ali:1,par:1,aku:1,blo:1,sec:1}},
 {id:"ondine",n:["أوندين","Ondine"],img:null,tg:{fem:1,stu:1,ali:1,aku:1,spt:1}},
-{id:"mireille",n:["ميراي كاكيه","Mireille Caquet"],img:null,tg:{fem:1,stu:1,ali:1,med:1}},
+{id:"mireille",n:["ميراي كاكيه","Mireille Caquet"],img:null,aka:["ميريل"],tg:{fem:1,stu:1,ali:1,med:1}},
 {id:"tikki",n:["تيكي","Tikki"],img:"assets/img-0179.webp",tg:{kw:1,fem:1,mai:1,ali:1,kno:1,cre:1}},
-{id:"plagg",n:["بلاغ","Plagg"],img:"assets/img-0180.webp",tg:{kw:1,mai:1,ali:1,kno:1,che:1,mis:1,des:1}},
+{id:"plagg",n:["بلاغ","Plagg"],img:"assets/img-0180.webp",aka:["بلاج","Plagg"],tg:{kw:1,mai:1,ali:1,kno:1,che:1,mis:1,des:1}},
 {id:"nooroo",n:["نورو","Nooroo"],img:"assets/img-0181.webp",tg:{kw:1,ali:1,wvi:1}},
 {id:"duusu",n:["دوسو","Duusu"],img:"assets/img-0182.webp",tg:{kw:1,ali:1,wvi:1,emo:1}},
 {id:"wayzz",n:["وايز","Wayzz"],img:"assets/img-0184.jpg",tg:{kw:1,ali:1,kno:1,pro:1}},
@@ -1457,7 +1464,7 @@ var AK_DB=[
 {id:"gimmi",n:["غيمي","Gimmi"],img:null,tg:{kw:1,ali:1,cre:1,des:1}},
 {id:"tomoe",n:["توموي تسوروغي","Tomoe Tsurugi"],img:null,tg:{fem:1,adu:1,vil:1,ali:1,par:1,ric:1,kdm:1,dis:1}},
 {id:"bobroth",n:["بوب روث","Bob Roth"],img:null,tg:{adu:1,vil:1,ali:1,ric:1,mus:1}},
-{id:"camilo",n:["كاميلو بيستا","Camilo Pista"],img:null,tg:{vil:1,ali:1,kdm:1,med:1,new:1}},
+{id:"camilo",n:["كاميلو بيستا","Camilo Pista"],img:null,tg:{vil:1,ali:1,adu:1,par:1,aku:1,kdm:1,med:1,new:1}},
 {id:"noe",n:["نوي لوكسوس","Noé Luxus"],img:null,tg:{vil:1,ali:1,ric:1,kdm:1,new:1}},
 {id:"scepter",n:["الصولجان","The Scepter"],img:null,tg:{vil:1,ali:1,kdm:1,adu:1}},
 {id:"supreme",n:["الأسمى","The Supreme"],img:null,tg:{vil:1,ali:1,spc:1,adu:1}},
@@ -1481,7 +1488,7 @@ var AK_DB=[
 {id:"mendeleiev",n:["الآنسة مندلييف","Olga Mendeleiev"],img:null,tg:{fem:1,adu:1,ali:1,tea:1,gry:1}},
 {id:"dargencourt",n:["أرماند دارجينكور","Armand D'Argencourt"],img:null,tg:{adu:1,ali:1,aku:1,tea:1,spt:1}},
 {id:"fred",n:["فريد هابريل","Fred Haprèle"],img:null,tg:{adu:1,ali:1,aku:1,par:1,art:1}},
-{id:"raul",n:["راؤول برويل","Raúl Bruel"],img:null,tg:{adu:1,ali:1,par:1,aku:1,new:1}},
+{id:"raul",n:["راؤول برويل","Raúl Bruel"],img:null,tg:{adu:1,vil:1,ali:1,par:1,aku:1,sec:1,new:1}},
 {id:"alim",n:["عليم كوبدل","Alim Kubdel"],img:null,tg:{adu:1,ali:1,par:1,ant:1}},
 {id:"aton",n:["آتون كورتزبرغ","Aton Kurtzberg"],img:null,tg:{adu:1,ali:1,par:1,red:1}},
 {id:"rossi",n:["السيدة روسي","Mrs. Rossi"],img:null,tg:{fem:1,adu:1,ali:1,par:1}},
@@ -1490,7 +1497,7 @@ var AK_DB=[
 {id:"johnny",n:["جوني غراست","Johnny Grasette"],img:null,tg:{adu:1,ali:1,par:1,eld:1,gpa:1}},
 {id:"gabrielle",n:["غابرييل غراست","Gabrielle Grasette"],img:null,tg:{fem:1,adu:1,ali:1,par:1,eld:1,gpa:1}},
 {id:"marianne",n:["ماريان لينوار","Marianne Lenoir"],img:null,tg:{fem:1,adu:1,ali:1,eld:1,aku:1}},
-{id:"sublime",n:["سوبلايم فارليت","Sublime Varlette"],img:null,tg:{fem:1,stu:1,new:1,ali:1,spt:1,mus:1,blo:1,dis:1}},
+{id:"sublime",n:["سوبلايم فارليت","Sublime Varlette"],img:null,aka:["سبلايم","سوبلايم","Sublime"],tg:{fem:1,stu:1,new:1,ali:1,spt:1,mus:1,blo:1,dis:1}},
 {id:"severin",n:["سيفيرين فارليت","Séverin Varlette"],img:null,tg:{adu:1,ali:1,par:1,new:1,tec:1}},
 {id:"caroline",n:["كارولين فارليت","Caroline Varlette"],img:null,tg:{fem:1,adu:1,ali:1,par:1,aku:1,new:1}},
 {id:"aglae",n:["أغلاي دوفرين","Aglaé Dufresne"],img:null,tg:{fem:1,stu:1,new:1,ali:1,vil:1,hol:1,kno:1}},
@@ -1517,7 +1524,7 @@ var AK_DB=[
 {id:"philippe",n:["فيليب","Philippe"],img:null,tg:{adu:1,ali:1,aku:1,spt:1}},
 {id:"xy",n:["إكس واي","XY"],img:null,tg:{ali:1,mus:1,ric:1,mis:1}},
 {id:"harry",n:["هاري المهرج","Harry Clown"],img:null,tg:{adu:1,ali:1,aku:1,mis:1}},
-{id:"simon",n:["سايمون غريمو","Simon Grimault"],img:null,tg:{adu:1,ali:1,aku:1,med:1,mis:1}},
+{id:"simon",n:["سايمون غريمو","Simon Grimault"],img:null,aka:["سيمون"],tg:{adu:1,ali:1,aku:1,med:1,mis:1}},
 {id:"irupe",n:["إيروبي","Irupé"],img:null,tg:{fem:1,ali:1,new:1}},
 {id:"auguste",n:["أوغست","Auguste"],img:null,tg:{kid:1,ali:1,aku:1}},
 {id:"jessica",n:["جيسيكا / إيغل","Jessica / Eagle"],img:null,tg:{fem:1,her:1,hol:1,spc:1,ali:1}},
@@ -1548,7 +1555,7 @@ var AK_DB=[
 {id:"silencer",n:["سايلنسر (لوكا)","Silencer"],img:null,tg:{frm:1,vil:1,ali:1,mus:1}},
 {id:"desperada",n:["ديسبيرادا (فيفيكا)","Desperada"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,mus:1}},
 {id:"ikarigozen",n:["إيكاري غوزن (توموي)","Ikari Gozen"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,ric:1,str:1}},
-{id:"qilin",n:["تشيلين (سابين)","Qilin"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,dup:1,ele:1}},
+{id:"qilin",n:["تشيلين (سابين)","Qilin"],img:null,aka:["كيلين","Qilin"],tg:{fem:1,frm:1,vil:1,ali:1,adu:1,dup:1,ele:1}},
 {id:"syren",n:["سايرن (أوندين)","Syren"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,ele:1,spt:1}},
 {id:"riposte",n:["ريبوسْت (كاغامي)","Riposte"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,spt:1,ric:1}},
 {id:"zombizou",n:["زومبيزو (بوستييه)","Zombizou"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,red:1}},
@@ -1577,7 +1584,7 @@ var AK_DB=[
 {id:"gigantitan",n:["جيغانتايتان (أوغست)","Gigantitan"],img:null,tg:{frm:1,vil:1,ali:1,kid:1,str:1}},
 {id:"robostus",n:["روبوستوس (ماركوف)","Robostus"],img:null,tg:{rob:1,frm:1,vil:1,ali:1,tec:1}},
 {id:"eltoro",n:["إل تورو دي بيدرا (راؤول)","El Toro de Piedra"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,new:1,str:1}},
-{id:"wrecklessdriver",n:["السائقة المتهورة (كارولين)","Wreckless Driver"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,new:1}},
+{id:"wrecklessdriver",n:["السائقة المتهوّرة (د. بسيكوات)","Wreckless Driver (Psiquat)"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,adu:1,emo:1,tea:1,new:1}},
 {id:"illustrhater",n:["إيلوسترهيتر (مايا)","The Illustrhater"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,art:1,new:1}},
 {id:"ladybutterfly",n:["ليدي باترفلاي (سيريس)","Lady Butterfly"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,new:1,hol:1}},
 {id:"timestalker",n:["تايم ستوكر (سيريس)","Timestalker"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,tim:1,spc:1}},
@@ -1588,7 +1595,16 @@ var AK_DB=[
 {id:"sentibubbler",n:["سينتي بابلر","Sentibubbler"],img:null,tg:{sen:1,vil:1,ali:1,pro:1}},
 {id:"reflekdoll",n:["ريفليك دول","Reflekdoll"],img:null,tg:{sen:1,vil:1,ali:1,fem:1}},
 {id:"kuroneko",n:["كورو نيكو","Kuro Neko"],img:null,tg:{sen:1,vil:1,ali:1,str:1}},
-{id:"hacksan",n:["هاك-سان","Hack-San"],img:null,tg:{sen:1,vil:1,ali:1,rob:1,tec:1}}
+{id:"hacksan",n:["هاك-سان","Hack-San"],img:null,tg:{sen:1,vil:1,ali:1,rob:1,tec:1}},
+{id:"psiquat",n:["د. بيرين بسيكوات","Perrine Psiquat"],img:null,aka:["دكتور بسيكوات","Psiquat","بيرين بسيكوات"],tg:{fem:1,adu:1,ali:1,aku:1,tea:1,new:1}},
+{id:"replayvalue",n:["ريبلي فاليو (د. بسيكوات)","Replay Value"],img:null,tg:{fem:1,frm:1,vil:1,ali:1,tim:1,emo:1,new:1}},
+{id:"extinguisher",n:["إكستينغويشر (أدريان)","Extinguisher"],img:null,tg:{frm:1,vil:1,ali:1,emo:1,new:1}},
+{id:"dislove",n:["ديسلوف (أندريه بورجوا)","Dislove"],img:null,aka:["ديس لوف","Dislove"],tg:{frm:1,vil:1,ali:1,adu:1,bou:1,ric:1,emo:1,new:1}},
+{id:"yvan",n:["إيفان دوريف","Yvan Durêve"],img:null,aka:["ايفان دوريف","Yvan"],tg:{adu:1,ali:1,par:1,aku:1,new:1}},
+{id:"manageman",n:["ماناجمان (إيفان دوريف)","Manageman"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,emo:1,new:1}},
+{id:"glaciatorextreme",n:["غلاسياتور إكستريم (أندريه)","Glaciator Extreme"],img:null,tg:{frm:1,vil:1,ali:1,adu:1,food:1,ele:1,new:1}},
+{id:"absolutefather",n:["الأب المطلق (كاميلو)","Absolute Father"],img:null,aka:["ابسولوت فاذر","Absolute Daddy"],tg:{frm:1,vil:1,ali:1,adu:1,par:1,emo:1,new:1}},
+{id:"sublimation",n:["التسامي (كارولين)","Sublimation"],img:null,aka:["سوبليمايشن","Sublimation"],tg:{fem:1,frm:1,vil:1,ali:1,adu:1,par:1,emo:1,new:1}}
 ];
 var AK_QS=[
 {a:"kw",by:"tikki",q:{ar:"الشخصية اللي ببالك… كوامي؟ يعني كائن صغير يطير ويسكن بقلادة أو خاتم؟",en:"Is your character a kwami? A tiny flying creature living in a jewel?"}},
@@ -1653,31 +1669,102 @@ var AK_QS=[
 {a:"dis",by:"plagg",q:{ar:"عنده إعاقة؟ أطراف صناعية، كرسي متحرك، أو فاقد البصر؟",en:"Do they have a disability — prosthetic legs, a wheelchair, or blindness?"}}
 ];
 function akTag(c,a){return !!c.tg[a];}
+/* Implication rules [attr, value, impliedAttr, impliedValue]: once a STRONG answer
+   establishes attr=value, impliedAttr is known as well — such questions are never asked.
+   Every rule is verified against the whole DB by the test harness; the picker also uses
+   the contrapositive (e.g. kwami=false settles "kwami held by a villain" unasked). */
+var AK_IMPL=[
+["kw",1,"ali",1],["kw",1,"adu",0],["kw",1,"stu",0],["kw",1,"par",0],["kw",1,"tea",0],["kw",1,"kid",0],["kw",1,"eld",0],["kw",1,"gpa",0],["kw",1,"frm",0],["kw",1,"sen",0],["kw",1,"rob",0],["kw",1,"hol",0],
+["kw",0,"wvi",0],
+["frm",1,"vil",1],["frm",1,"ali",1],["frm",1,"kw",0],["frm",1,"sen",0],
+["sen",1,"vil",1],["sen",1,"kw",0],["sen",1,"frm",0],
+["stu",1,"adu",0],["stu",1,"eld",0],["stu",1,"gpa",0],
+["adu",1,"stu",0],["adu",1,"kid",0],
+["kid",1,"adu",0],["kid",1,"stu",0],["kid",1,"par",0],["kid",1,"tea",0],["kid",1,"eld",0],["kid",1,"gpa",0],
+["eld",1,"stu",0],["eld",1,"kid",0],
+["gpa",1,"adu",1],["gpa",1,"eld",1],
+["par",1,"adu",1],
+["tea",1,"adu",1],
+["hol",1,"kw",0]
+];
+/* Premise gates: a question is only asked while its premise group is still alive in the
+   live pool. pow=1: at least 2 live candidates from the powered set (kwami / holder /
+   akumatized form / sentimonster). */
+var AK_PRE={
+ wvi:{a:"kw",min:2},
+ che:{a:"che",min:1},
+ par:{a:"adu",min:2},
+ tea:{a:"adu",min:2},
+ gpa:{a:"eld",min:2},
+};
+function akFacts(st){
+ var f={},k;
+ for(k in st.strong)f[k]=st.strong[k];
+ var changed=true,guard=0;
+ while(changed&&guard++<14){
+  changed=false;
+  for(var i=0;i<AK_IMPL.length;i++){
+   var r=AK_IMPL[i];
+   if(f[r[0]]===r[1]&&f[r[2]]===undefined){f[r[2]]=r[3];changed=true;}
+   else if(f[r[2]]===(1-r[3])&&f[r[0]]===undefined){f[r[0]]=1-r[1];changed=true;}
+  }
+ }
+ return f;
+}
 function akFreshState(){
- var st={scores:{},asked:{},n:0,excluded:{},rejected:0,extra:0};
- AK_DB.forEach(function(c){st.scores[c.id]=0;});
+ var st={scores:{},asked:{},n:0,rejected:0,extra:0,live:{},strong:{},q:null};
+ AK_DB.forEach(function(c){st.scores[c.id]=0;st.live[c.id]=true;});
  return st;
 }
+function akLiveList(st){return AK_DB.filter(function(c){return !!st.live[c.id];});}
 function akRanked(st){
- var arr=AK_DB.map(function(c,i){return {c:c,s:st.scores[c.id],i:i,ex:!!st.excluded[c.id]};});
+ var arr=AK_DB.map(function(c,i){return {c:c,s:st.scores[c.id],i:i,ex:!st.live[c.id]};});
  arr.sort(function(x,y){return (y.s-x.s)||(x.i-y.i);});
  return arr;
 }
-function akApply(st,attr,val){
+/* HARD ELIMINATION: a strong answer (yes/no) permanently removes every live candidate
+   whose tag contradicts it. Soft answers (probably / probably not) only move scores.
+   "Don't know" changes nothing. */
+function akApplyAnswer(st,attr,val){
  if(!val)return;
- AK_DB.forEach(function(c){st.scores[c.id]+=val*(akTag(c,attr)?1:-1);});
+ if(val===1||val===-1){
+  st.strong[attr]=(val===1)?1:0;
+  AK_DB.forEach(function(c){
+   if(!st.live[c.id])return;
+   var t=akTag(c,attr);
+   if((val===1&&!t)||(val===-1&&t))st.live[c.id]=false;
+  });
+ }else{
+  AK_DB.forEach(function(c){
+   if(!st.live[c.id])return;
+   st.scores[c.id]+=val*(akTag(c,attr)?1:-1);
+  });
+ }
+}
+function akPremiseOk(st,attr,live){
+ var p=AK_PRE[attr];
+ if(!p)return true;
+ if(p.pow){
+  var pw=0;
+  for(var i=0;i<live.length;i++){var tg=live[i].tg;if(tg.kw||tg.hol||tg.frm||tg.sen)pw++;}
+  return pw>=2;
+ }
+ var n=0;
+ live.forEach(function(c){if(akTag(c,p.a))n++;});
+ return n>=p.min;
 }
 function akPickQuestion(st){
- var ranked=akRanked(st).filter(function(r){return !r.ex;});
- if(!ranked.length)return null;
- var top=ranked[0].s;
- var cands=ranked.filter(function(r){return r.s>=top-4;});
+ var live=akLiveList(st);
+ if(live.length<2)return null;
+ var facts=akFacts(st);
  var best=null,bestScore=null;
  for(var qi=0;qi<AK_QS.length;qi++){
   var a=AK_QS[qi].a;
   if(st.asked[a])continue;
+  if(facts[a]!==undefined)continue;
+  if(!akPremiseOk(st,a,live))continue;
   var t=0,f=0;
-  cands.forEach(function(r){if(akTag(r.c,a))t++;else f++;});
+  live.forEach(function(c){if(akTag(c,a))t++;else f++;});
   if(!t||!f)continue;
   var d=Math.abs(t-f);
   if(bestScore===null||d<bestScore){bestScore=d;best=a;}
@@ -1685,24 +1772,229 @@ function akPickQuestion(st){
  return best;
 }
 function akShouldGuess(st){
- var ranked=akRanked(st).filter(function(r){return !r.ex;});
- if(!ranked.length)return false;
- if(ranked.length===1)return st.n>=3;
+ var live=akLiveList(st);
+ if(!live.length)return false;
+ if(live.length===1)return st.n>=2;
  if(st.n<6)return false;
- return (ranked[0].s-ranked[1].s)>=3.5&&ranked[0].s>0;
+ var ranked=akRanked(st).filter(function(r){return !r.ex;});
+ return ranked.length>1&&(ranked[0].s-ranked[1].s)>=3.5&&ranked[0].s>0;
+}
+/* One full step: apply an answer value to the current question (st.q).
+   Returns "ask" | "guess" | "top3" and sets st.q to the next question when asking. */
+function akStep(st,val){
+ if(!st||!st.q)return "guess";
+ var attr=st.q;
+ akApplyAnswer(st,attr,val);
+ st.asked[attr]=true;st.n++;
+ if(!akLiveList(st).length)return "top3";
+ if(st.rejected>0){
+  st.extra++;
+  if(st.extra>=5)return "top3";
+ }else if(akShouldGuess(st)||st.n>=35){
+  return "guess";
+ }
+ var nq=akPickQuestion(st);
+ if(!nq)return st.rejected>0?"top3":"guess";
+ st.q=nq;
+ return "ask";
 }
 /*AK-ENGINE-END*/
 
-var AK={mode:"intro",st:null,q:null,guessId:null,filter:""};
+var AK_LINES={
+ intro:{tikki:{ar:["هيا نلعب! فكّر بشخصية من ميراكولوس… وأنا وبلاغ راح نمسكها! 🐞","أهلاً بك! اختر شخصية ببالك، وخلّي التخمين علينا!"],en:["Let's play! Think of a Miraculous character… Plagg and I will catch it! 🐞","Welcome! Pick a character in your mind and leave the guessing to us!"]},
+        plagg:{ar:["أخيراً لعبة! فكّر بشخصية صعبة… وبعدها ناكل جبن 🧀"],en:["Finally, a game! Think of a hard one… then we eat cheese 🧀"]}},
+ react:{tikki:{ar:["همم… بدأت الصورة توضح عندي!","مثير! أكمل، أنا أقرّب منها…","سجّلت هالمعلومة عندي ✍️"],en:["Hmm… the picture is getting clearer!","Interesting! Keep going, I'm getting closer…","Noted! ✍️"]},
+        plagg:{ar:["ها! هذي المعلومة لذيذة مثل الكامامبير 🧀","أوكي أوكي… عندي إحساس قوي هالمرة!","وحدة وحدة ونمسكها، لا تستعجل!"],en:["Ha! That clue is tasty as camembert 🧀","Okay okay… I have a strong feeling this time!","Step by step, we'll catch it!"]}},
+ guess:{tikki:{ar:["أظن عرفتها! جاهز تسمع تخميني؟","قلبي يقول إنها هذي!"],en:["I think I've got it! Ready to hear my guess?","My heart says it's this one!"]},
+        plagg:{ar:["بسّك تمثيل، عرفتها! شوف بنفسك 😼","هذي هي، وأنا واثق مثل ثقتي بالجبن!"],en:["Enough acting, I've got it! See for yourself 😼","That's the one — as sure as cheese!"]}},
+ win:{tikki:{ar:["ياي! عرفناها! 🎉 لعبك كان رائعاً أيضاً!","شفت؟ العمل الجماعي يفوز دائماً!"],en:["Yay! We got it! 🎉 You played great too!","See? Teamwork always wins!"]},
+      plagg:{ar:["طبعاً عرفناها! عبقرية… وجوعانة للجبن 🧀","هاهاها! ما في شخصية تهرب من بلاغ!"],en:["Of course we got it! Genius… and hungry for cheese 🧀","Ha! No character escapes Plagg!"]}},
+ lose:{tikki:{ar:["لا بأس… حتى الأبطال يتعلمون من كل جولة!","قريبة كانت! اخترها من القائمة وسنتذكّرها."],en:["It's okay… even heroes learn from every round!","So close! Pick it from the list and we'll remember it."]},
+       plagg:{ar:["إيه؟! هذي ما انحسبت… الجبن يشتت تركيزي 😾","زين زين، فزت هالمرة… بس الجولة الجاية إلي!"],en:["What?! That one doesn't count… the cheese distracts me 😾","Fine, you win this round… next one is mine!"]}}
+};
+var AK_AI={calls:0,cap:6,seq:0,busy:false};
+var AK={mode:"intro",st:null,guessId:null,filter:"",line:null};
+function akAltBy(){AK_AI.seq++;return AK_AI.seq%2?"plagg":"tikki";}
+function akFallbackLine(moment,by){
+ var grp=AK_LINES[moment]||AK_LINES.react;
+ var pool=grp[by]||grp.tikki;
+ var arr=pool[S.lang==="ar"?"ar":"en"]||pool.en;
+ AK_AI.seq++;
+ return arr[AK_AI.seq%arr.length];
+}
+function akLineHtml(){
+ if(AK_AI.busy)return '<p class="ak-who">'+esc(akT("thinking"))+'</p><p><span class="ak-dots"><i></i><i></i><i></i></span></p>';
+ if(!AK.line)return "";
+ return '<p class="ak-who">'+esc(AK.line.by==="tikki"?akT("askByT"):akT("askByP"))+'</p><p class="ak-q" style="font-size:.98rem">'+esc(AK.line.text)+"</p>";
+}
+function akLinePaint(){
+ var el=document.getElementById("akLine");
+ if(el)el.innerHTML=akLineHtml();
+ else{akPaint();return;}
+ akStageSync();
+}
+/* AI-generated spoken lines via the site's own Worker (same /chat pattern as the AI tab).
+   Flavor only — the deduction engine stays local. Any failure, slowness (>4s) or the
+   per-game call cap silently falls back to the written lines above. */
+function akAiFetch(moment,by,ctx){
+ var ar=S.lang==="ar";
+ var who=by==="tikki"?(ar?"تيكي":"Tikki"):(ar?"بلاغ":"Plagg");
+ var sys=ar?("أنت "+who+" من مسلسل ميراكولوس، تتكلم داخل لعبة تخمين شخصيات. رد بجملة واحدة قصيرة ومرحة بالعربية فقط، 15 كلمة كحد أقصى، بدون علامات تنصيص وبدون أي شرح.")
+          :("You are "+who+" from Miraculous, speaking inside a character-guessing game. Reply with ONE short playful sentence in English, max 15 words, no quotes, no explanation.");
+ sys+=by==="tikki"?(ar?" أنت لطيفة ومشجّعة وتحبين مارينيت.":" You are sweet and encouraging.")
+                 :(ar?" أنت ساخر ومهووس بجبن الكامامبير.":" You are sarcastic and obsessed with camembert cheese.");
+ var usr="";
+ if(moment==="intro")usr=ar?"رحّب باللاعب وادعُه أن يفكّر بشخصية من ميراكولوس بينما تخمّنها أنت ورفيقك.":"Welcome the player and invite them to think of a Miraculous character while you and your partner guess it.";
+ else if(moment==="react")usr=ar?("اللاعب أجاب للتو على سؤال تخمين. علّق بتشجيع ومرح بأنك تقترب من معرفة الشخصية. بقي تقريباً "+(ctx.left||"")+" شخصية محتملة."):"The player just answered a guessing question. React with encouragement, saying you are getting closer to figuring out the character.";
+ else if(moment==="guess")usr=ar?("أعلن بثقة وحماس أنك خمّنت الشخصية: "+(ctx.name||"")+"."):"Confidently announce that you have guessed the character: "+(ctx.name||"")+".";
+ else if(moment==="win")usr=ar?"احتفل لأنك خمّنت الشخصية صح!":"Celebrate because you guessed the character right!";
+ else usr=ar?"اللاعب فاز عليك هذه الجولة ولم تخمّن الشخصية. علّق بروح رياضية ومرح.":"The player beat you this round and you missed the character. React with playful sportsmanship.";
+ var url=(typeof AI_WORKER_URL!=="undefined")?AI_WORKER_URL:"https://miraculous-ai.x986441.workers.dev";
+ var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},4000):null;
+ var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:sys},{role:"user",content:usr}]})};
+ if(ctrl)opts.signal=ctrl.signal;
+ return fetch(url+"/chat",opts).then(function(r){
+  if(timer)clearTimeout(timer);
+  if(!r.ok)throw new Error("http "+r.status);
+  return r.json();
+ }).then(function(j){
+  var out=j&&typeof j.reply==="string"?j.reply.trim():"";
+  if(!out)throw new Error("empty");
+  return out.length>160?out.slice(0,160):out;
+ }).catch(function(){if(timer)clearTimeout(timer);return null;});
+}
+function akSay(moment,by,ctx){
+ ctx=ctx||{};
+ if(AK_AI.calls<AK_AI.cap&&typeof fetch!=="undefined"){
+  AK_AI.calls++;AK_AI.busy=true;akLinePaint();
+  akAiFetch(moment,by,ctx).then(function(txt){
+   AK_AI.busy=false;
+   AK.line={by:by,text:txt||akFallbackLine(moment,by)};
+   akLinePaint();
+  });
+ }else{
+  AK.line={by:by,text:akFallbackLine(moment,by)};
+  akLinePaint();
+ }
+}
+function akReactAnim(by,val){
+ var e=AK_ANIM.ents?AK_ANIM.ents[by]:null;
+ if(!e||!e.el)return;
+ var cls=val>0?"yum":(val<0?"shake":null);
+ if(!cls)return;
+ e.el.classList.remove("yum");e.el.classList.remove("shake");
+ void e.el.offsetWidth;
+ e.el.classList.add(cls);
+}
+/* ---- autonomous flight stage: Tikki & Plagg wander, blink, chase cheese ---- */
+var AK_ANIM={started:false,visible:true,last:0,ents:null,cheese:null,nextCheese:11000,reduced:false,obsEl:null,state:"idle"};
+function akAnimMake(side,fx,fy){return {side:side,fx:fx,fy:fy,x:0,y:0,tx:0,ty:0,placed:false,wait:0,tilt:0,blink:1400+Math.random()*2600,el:null,flip:null};}
+function akStageSync(){
+ var st=document.getElementById("akStage");
+ if(!st)return;
+ st.classList.toggle("celebrate",AK.mode==="win");
+ st.classList.toggle("droop",AK.mode==="pick"||AK.mode==="done");
+}
+function akAnimGrab(){
+ if(!AK_ANIM.ents)return;
+ var t=document.getElementById("akFlyT"),p=document.getElementById("akFlyP");
+ if(t){AK_ANIM.ents.tikki.el=t;AK_ANIM.ents.tikki.flip=t.querySelector(".ak-flip");}
+ if(p){AK_ANIM.ents.plagg.el=p;AK_ANIM.ents.plagg.flip=p.querySelector(".ak-flip");}
+ var st=document.getElementById("akStage");
+ if(st&&"IntersectionObserver" in window&&AK_ANIM.obsEl!==st){
+  AK_ANIM.obsEl=st;
+  new IntersectionObserver(function(es){AK_ANIM.visible=es[0].isIntersecting;},{threshold:0.03}).observe(st);
+ }
+}
+function akAnimStart(){
+ akStageSync();
+ if(!AK_ANIM.ents){
+  AK_ANIM.reduced=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  AK_ANIM.ents={tikki:akAnimMake("tikki",0.05,0.10),plagg:akAnimMake("plagg",0.74,0.10)};
+ }
+ akAnimGrab();
+ if(!AK_ANIM.started){AK_ANIM.started=true;requestAnimationFrame(akAnimTick);}
+}
+function akAnimTick(ts){
+ requestAnimationFrame(akAnimTick);
+ if(!AK_ANIM.ents)return;
+ var stage=document.getElementById("akStage");
+ if(!stage||document.hidden||!AK_ANIM.visible)return;
+ var dt=Math.min(60,ts-(AK_ANIM.last||ts));AK_ANIM.last=ts;
+ var W=stage.clientWidth,H=stage.clientHeight;
+ if(!W||!H)return;
+ var state=(AK_AI.busy||AK.mode==="ask")?"thinking":(AK.mode==="win"?"celebrate":((AK.mode==="pick"||AK.mode==="done")?"droop":"idle"));
+ AK_ANIM.state=state;
+ akAnimMove(AK_ANIM.ents.tikki,stage,W,H,dt,state,ts);
+ akAnimMove(AK_ANIM.ents.plagg,stage,W,H,dt,state,ts);
+ akAnimCheese(stage,W,H,dt,state);
+}
+function akAnimMove(e,stage,W,H,dt,state,ts){
+ if(!e.el||!stage.contains(e.el))return;
+ var maxX=Math.max(0,W-100),maxY=Math.max(0,H-106);
+ if(!e.placed){e.x=e.fx*maxX;e.y=e.fy*maxY;e.tx=e.x;e.ty=e.y;e.placed=true;}
+ if(AK_ANIM.reduced){
+  e.el.style.transform="translate("+e.x+"px,"+e.y+"px)";
+  return;
+ }
+ e.wait-=dt;
+ var dx=e.tx-e.x,dy=e.ty-e.y,dist=Math.sqrt(dx*dx+dy*dy);
+ if(dist<7){
+  if(e.wait<=0){
+   e.wait=450+Math.random()*1300;
+   var nx,ny;
+   if(state==="thinking"){nx=W*(e.side==="tikki"?0.27:0.50)+(Math.random()*36-18);ny=4+Math.random()*16;}
+   else if(state==="celebrate"){nx=Math.random()*maxX;ny=Math.random()*maxY*0.65;}
+   else if(state==="droop"){nx=Math.random()*maxX;ny=maxY*(0.72+Math.random()*0.22);}
+   else{nx=Math.random()*maxX;ny=Math.random()*maxY*0.78;}
+   e.tx=Math.max(0,Math.min(maxX,nx));e.ty=Math.max(0,Math.min(maxY,ny));
+   if(Math.random()<0.14&&state!=="droop"){e.el.classList.remove("spin");void e.el.offsetWidth;e.el.classList.add("spin");}
+  }
+ }else{
+  var k=Math.min(1,dt*(state==="celebrate"?0.0034:(state==="thinking"?0.0022:(state==="droop"?0.0009:0.0015))));
+  e.x+=dx*k;e.y+=dy*k;
+  if(e.flip&&dx<-2)e.flip.style.transform="scaleX(-1)";
+  else if(e.flip&&dx>2)e.flip.style.transform="scaleX(1)";
+ }
+ e.tilt=state==="droop"?13:(state==="thinking"?-5:Math.sin(ts/900+(e.side==="tikki"?0:2))*3);
+ e.blink-=dt;
+ if(e.blink<=0){e.blink=2300+Math.random()*3200;e.el.classList.add("blink");setTimeout(function(){if(e.el)e.el.classList.remove("blink");},140);}
+ e.el.style.transform="translate("+e.x+"px,"+e.y+"px) rotate("+e.tilt+"deg)";
+}
+function akAnimCheese(stage,W,H,dt,state){
+ var el=document.getElementById("akCheese");
+ if(!el)return;
+ if(AK_ANIM.reduced){el.style.opacity="0";return;}
+ var C=AK_ANIM.cheese,p=AK_ANIM.ents.plagg;
+ if(!C){
+  AK_ANIM.nextCheese-=dt;
+  if(AK_ANIM.nextCheese<=0&&(state==="idle"||state==="thinking")&&p.el){
+   AK_ANIM.cheese={x:44+Math.random()*Math.max(10,W-88),y:54+Math.random()*Math.max(10,H-100)};
+   el.style.transform="translate("+(AK_ANIM.cheese.x-15)+"px,"+(AK_ANIM.cheese.y-15)+"px)";
+   el.style.opacity="1";
+  }
+  return;
+ }
+ p.tx=Math.max(0,Math.min(W-100,C.x-48));p.ty=Math.max(0,Math.min(H-106,C.y-42));p.wait=0;
+ var dx=(p.x+48)-C.x,dy=(p.y+42)-C.y;
+ if(Math.sqrt(dx*dx+dy*dy)<17){
+  el.style.opacity="0";
+  if(p.el){p.el.classList.remove("yum");void p.el.offsetWidth;p.el.classList.add("yum");}
+  AK_ANIM.cheese=null;AK_ANIM.nextCheese=13000+Math.random()*9000;
+ }
+}
+
 function akName(c){return S.lang==="ar"?c.n[0]:c.n[1];}
 function akById(id){var f=AK_DB.filter(function(c){return c.id===id;});return f[0]||null;}
-function akPaint(){var w=document.getElementById("akWrap");if(w)w.innerHTML=akHtml();}
+function akPaint(){var w=document.getElementById("akWrap");if(w)w.innerHTML=akHtml();akAnimStart();}
 function akStart(){
  AK.st=akFreshState();AK.guessId=null;AK.filter="";
- AK.q=akPickQuestion(AK.st);
- AK.mode=AK.q?"ask":"guess";
- if(AK.mode==="guess")AK.guessId=akRanked(AK.st)[0].c.id;
+ AK.st.q=akPickQuestion(AK.st);
+ AK.mode=AK.st.q?"ask":"top3";
+ AK_AI.calls=0;AK_AI.seq=0;AK_AI.busy=false;AK.line=null;
  akPaint();
+ akSay("intro",akAltBy(),{});
 }
 function akMakeGuess(){
  var ranked=akRanked(AK.st).filter(function(r){return !r.ex;});
@@ -1711,57 +2003,74 @@ function akMakeGuess(){
  akPaint();
 }
 function akAnswer(val){
- if(AK.mode!=="ask"||!AK.st||!AK.q)return;
+ if(AK.mode!=="ask"||!AK.st||!AK.st.q)return;
  var st=AK.st;
- akApply(st,AK.q,val);
- st.asked[AK.q]=true;st.n++;
- if(st.rejected>0){
-  st.extra++;
-  if(st.extra>=5){AK.mode="top3";akPaint();return;}
+ var qq=AK_QS.filter(function(x){return x.a===st.q;})[0];
+ var by=qq?qq.by:"tikki";
+ var step=akStep(st,val);
+ akReactAnim(by,val);
+ if(step==="guess"){
+  var top=akRanked(st).filter(function(r){return !r.ex;})[0];
+  if(top){AK.guessId=top.c.id;AK.mode="guess";akPaint();akSay("guess",by,{name:akName(top.c)});}
+  else{AK.mode="top3";akPaint();akSay("lose",by,{});}
+ }else if(step==="top3"){
+  AK.mode="top3";akPaint();akSay("lose",by,{});
  }else{
-  if(akShouldGuess(st)||st.n>=35){akMakeGuess();return;}
+  akPaint();
+  if(st.n%3===0)akSay("react",by,{left:akLiveList(st).length});
  }
- var nq=akPickQuestion(st);
- if(!nq){
-  if(st.rejected>0){AK.mode="top3";akPaint();}
-  else akMakeGuess();
-  return;
- }
- AK.q=nq;akPaint();
 }
-function akGuessYes(){AK.mode="win";akPaint();}
+function akGuessYes(){AK.mode="win";akPaint();var c=akById(AK.guessId);akSay("win",akAltBy(),{name:c?akName(c):""});}
 function akGuessNo(){
  if(!AK.st||!AK.guessId)return;
- AK.st.excluded[AK.guessId]=true;AK.st.rejected++;
- if(AK.st.rejected>=2){AK.mode="top3";akPaint();return;}
+ AK.st.live[AK.guessId]=false;AK.st.rejected++;
+ if(AK.st.rejected>=2){AK.mode="top3";akPaint();akSay("lose",akAltBy(),{});return;}
  AK.st.extra=0;
  var nq=akPickQuestion(AK.st);
- if(!nq){AK.mode="top3";akPaint();return;}
- AK.q=nq;AK.mode="ask";akPaint();
+ if(!nq||akLiveList(AK.st).length<2){AK.mode="top3";akPaint();akSay("lose",akAltBy(),{});return;}
+ AK.st.q=nq;AK.mode="ask";akPaint();
 }
-function akTopPick(id){AK.guessId=id;AK.mode="win";akPaint();}
-function akNoneTop(){AK.mode="pick";AK.filter="";akPaint();}
+function akTopPick(id){AK.guessId=id;AK.mode="win";akPaint();var c=akById(id);akSay("win",akAltBy(),{name:c?akName(c):""});}
+function akNoneTop(){AK.mode="pick";AK.filter="";akPaint();akSay("lose",akAltBy(),{});}
 function akPickFromList(id){AK.guessId=id;AK.mode="done";akPaint();}
 function akFilterList(v){
  AK.filter=v;
  var el=document.getElementById("akPickList");
  if(el)el.innerHTML=akPickListHtml();
 }
+function akNorm(s){
+ return String(s==null?"":s).toLowerCase()
+  .replace(/[ً-ٰٟ]/g,"")
+  .replace(/ـ/g,"")
+  .replace(/[إأآ]/g,"ا")
+  .replace(/ى/g,"ي")
+  .replace(/ة/g,"ه")
+  .replace(/ؤ/g,"و")
+  .replace(/ئ/g,"ي")
+  .replace(/\s+/g," ")
+  .trim();
+}
+function akMatch(c,q){
+ var nq=akNorm(q);
+ if(!nq)return true;
+ if(akNorm(c.n[0]).indexOf(nq)>-1)return true;
+ if(akNorm(c.n[1]).indexOf(nq)>-1)return true;
+ if(c.aka)for(var i=0;i<c.aka.length;i++)if(akNorm(c.aka[i]).indexOf(nq)>-1)return true;
+ return false;
+}
 function akPickListHtml(){
- var q=(AK.filter||"").trim().toLowerCase();
- var list=AK_DB.filter(function(c){
-  if(!q)return true;
-  return c.n[0].toLowerCase().indexOf(q)>-1||c.n[1].toLowerCase().indexOf(q)>-1;
- });
+ var q=AK.filter||"";
+ var list=AK_DB.filter(function(c){return akMatch(c,q);});
  if(!list.length)return '<p class="sub">…</p>';
  return list.map(function(c){return '<button type="button" class="pz-opt" onclick="akPickFromList(\''+c.id+'\')">'+esc(akName(c))+"</button>";}).join("");
 }
 function akStageHtml(cls){
  var tk=pzChar("tikki"),pg=pzChar("plagg");
  var tImg=tk?tk.image:"assets/img-0179.webp",pImg=pg?pg.image:"assets/img-0180.webp";
- return '<div class="ak-stage '+cls+'"><span class="ak-spark s1"></span><span class="ak-spark s2"></span><span class="ak-spark s3"></span>'
-  +'<div class="ak-kwami tikki ak-float-a"><img src="'+esc(tImg)+'" alt="Tikki"/><span>'+(S.lang==="ar"?"تيكي":"Tikki")+"</span></div>"
-  +'<div class="ak-kwami plagg ak-float-b"><img src="'+esc(pImg)+'" alt="Plagg"/><span>'+(S.lang==="ar"?"بلاغ":"Plagg")+"</span></div></div>";
+ return '<div class="ak-stage" id="akStage"><span class="ak-spark"></span><span class="ak-spark s2"></span><span class="ak-spark s3"></span>'
+  +'<span class="ak-cheese" id="akCheese" aria-hidden="true">🧀</span>'
+  +'<div class="ak-fly" id="akFlyT"><div class="ak-flip"><div class="ak-bob"><img src="'+esc(tImg)+'" alt="Tikki"/><span class="ak-kname">'+(S.lang==="ar"?"تيكي":"Tikki")+'</span></div></div></div>'
+  +'<div class="ak-fly" id="akFlyP"><div class="ak-flip"><div class="ak-bob d2"><img src="'+esc(pImg)+'" alt="Plagg"/><span class="ak-kname">'+(S.lang==="ar"?"بلاغ":"Plagg")+'</span></div></div></div></div>';
 }
 function akCardHtml(c){
  if(c.img)return '<img src="'+esc(c.img)+'" alt="'+esc(akName(c))+'"/>';
@@ -1771,13 +2080,15 @@ function akHtml(){
  var h='<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(akT("title"))+"</h3>";
  if(AK.mode==="intro"){
   h+=akStageHtml("");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<p class="sub">'+esc(akT("intro"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("start"))+"</button></div>";
   return h+"</div>";
  }
  if(AK.mode==="ask"){
-  var q=AK_QS.filter(function(x){return x.a===AK.q;})[0];
+  var q=AK_QS.filter(function(x){return x.a===(AK.st?AK.st.q:null);})[0];
   var pct=Math.min(100,Math.round(AK.st.n/35*100));
   h+=akStageHtml("thinking");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<p class="pz-prog">'+esc(akT("qOf").replace("{a}",String(AK.st.n+1)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+"</p>";
   h+='<div class="pz-bar"><i style="width:'+pct+'%"></i></div>';
   if(q){
@@ -1794,18 +2105,21 @@ function akHtml(){
  if(AK.mode==="guess"){
   var g=akById(AK.guessId);
   h+=akStageHtml("");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<div class="ak-guess"><p class="ak-q">'+esc(akT("guessIs"))+'</p>'+akCardHtml(g)+'<p class="ak-gname">'+esc(akName(g))+'</p><p class="sub">'+esc(akT("isIt"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akGuessYes()">'+esc(akT("yes"))+'</button><button type="button" class="mini-btn" onclick="akGuessNo()">'+esc(akT("no"))+"</button></div></div>";
   return h+"</div>";
  }
  if(AK.mode==="win"){
   var w2=akById(AK.guessId);
   h+=akStageHtml("happy");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<div class="ak-guess">'+akCardHtml(w2)+'<p class="ak-gname">'+esc(akName(w2))+'</p><p class="bg-win">'+esc(akT("winMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
   return h+"</div>";
  }
  if(AK.mode==="top3"){
   var top=akRanked(AK.st).filter(function(r){return !r.ex;}).slice(0,3);
   h+=akStageHtml("thinking");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<p class="ak-q" style="margin-top:.6rem">'+esc(akT("topTitle"))+'</p><div class="pz-opts" style="margin-top:.7rem">'
    +top.map(function(r){return '<button type="button" class="pz-opt" onclick="akTopPick(\''+r.c.id+'\')">'+esc(akName(r.c))+"</button>";}).join("")
    +'<button type="button" class="pz-opt" onclick="akNoneTop()">'+esc(akT("none"))+"</button></div>";
@@ -1813,12 +2127,14 @@ function akHtml(){
  }
  if(AK.mode==="pick"){
   h+=akStageHtml("");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<p class="ak-q" style="margin-top:.6rem">'+esc(akT("pickTitle"))+'</p><input type="text" class="field ak-search" placeholder="'+esc(akT("searchPh"))+'" oninput="akFilterList(this.value)"/><div class="ak-pick-list" id="akPickList">'+akPickListHtml()+"</div>";
   return h+"</div>";
  }
  if(AK.mode==="done"){
   var d2=akById(AK.guessId);
   h+=akStageHtml("happy");
+  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<div class="ak-guess">'+akCardHtml(d2)+'<p class="ak-gname">'+esc(akT("thatWas"))+" "+esc(akName(d2))+'</p><p class="sub">'+esc(akT("doneMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
   return h+"</div>";
  }
