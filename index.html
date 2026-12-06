@@ -685,21 +685,38 @@ body.intro-lock{overflow:hidden}
 .ak-chip{font-size:.74rem;font-weight:800;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.16rem .55rem}
 .ak-chip.soft{opacity:.72;border-style:dashed}
 @media (prefers-reduced-motion: reduce){.ak-fly .ak-bob{animation:none}.ak-spark{animation:none}}
-.ak-bar{position:sticky;top:60px;z-index:20;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:.9rem;padding:.38rem .6rem;margin-top:.35rem;box-shadow:var(--card-shadow)}
+/* v6.2 play view (ask/think): a self-contained, IN-FLOW flex column
+   inside the game card, bounded to the visible viewport — height is
+   100dvh minus the site topbar, the fixed bottom dock and the card's
+   own offsets (akPaint measures the real chrome heights into the
+   --ak-top/--ak-dock custom properties). v6.1's position:sticky bar
+   broke inside the site's container structure on a real phone, so
+   there is NO sticky and NO page scroll during play: the kwami bar,
+   spoken line, facts chips and question card are flex:none, and only
+   the answers wrapper may scroll internally on very short screens. */
+.ak-play-view{display:flex;flex-direction:column;height:calc(100vh - var(--ak-top,72px) - var(--ak-dock,96px) - 2.8rem);height:calc(100dvh - var(--ak-top,72px) - var(--ak-dock,96px) - 2.8rem);min-height:330px}
+.pz-card.ak-play{margin-top:.1rem;padding:.5rem .75rem .55rem}
+.ak-bar{flex:none;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:.9rem;padding:.32rem .6rem;box-shadow:var(--card-shadow)}
 .ak-bar-av{width:42px;height:42px;flex:none;border-radius:999px;object-fit:cover;border:2px solid var(--accent);background:var(--surface-2);animation:akBarIdle 4.8s ease-in-out infinite}
 .ak-bar-av.p{border-color:#3a3f4a;animation-delay:.7s}
 .ak-bar.thinking .ak-bar-av{animation-duration:1.7s}
 @keyframes akBarIdle{0%,100%{transform:translateY(0) scaleY(1)}44%{transform:translateY(-3px) scaleY(1)}48%{transform:translateY(-3px) scaleY(.76)}52%{transform:translateY(-3px) scaleY(1)}}
 .ak-bar-mid{flex:1;min-width:0}
 .ak-bar-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.28rem}
-.ak-bar-who{font-size:.78rem;font-weight:900;color:var(--gold);white-space:nowrap}
-.ak-bar-q{font-size:.72rem;font-weight:800;color:var(--dim);white-space:nowrap}
+.ak-bar-who{font-size:.78rem;font-weight:900;color:var(--gold);white-space:nowrap;flex:none}
+.ak-bar-q{font-size:.72rem;font-weight:800;color:var(--dim);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ak-play-view .ak-say{flex:none;min-height:0}
+.ak-play-view .ak-facts{flex:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:.15rem;scrollbar-width:none;margin-top:.45rem}
+.ak-play-view .ak-facts::-webkit-scrollbar{display:none}
+.ak-play-view .ak-facts-t{flex:none;white-space:nowrap}
+.ak-play-view .ak-chip{flex:none}
+.ak-play-view .ak-qwrap{flex:none}
+.ak-play-view .ak-answrap{flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:.45rem}
+.ak-play-view .ak-answers{display:flex;flex-direction:column;gap:.42rem;margin-top:0}
+.ak-play-view .ak-ans{min-height:44px;display:flex;align-items:center;justify-content:center;padding:.5rem .4rem}
 .ak-play>h3{display:none}
-.ak-play .ak-bubble{padding:.55rem .75rem;margin-top:.35rem}
+.ak-play .ak-bubble{padding:.48rem .75rem;margin-top:.32rem}
 .ak-play .ak-q{font-size:1rem;line-height:1.6}
-.ak-play .ak-facts{margin-top:.4rem}
-.ak-play .ak-answers{margin-top:.55rem;gap:.4rem}
-.ak-play .ak-ans{padding:.5rem .3rem}
 @media (prefers-reduced-motion: reduce){.ak-bar-av{animation:none}}
 
 /* ============ NEWSFEED: أخبار الحلقات القادمة ============ */
@@ -2434,13 +2451,22 @@ function akAnimCheese(stage,W,H,dt,state){
 
 function akName(c){return S.lang==="ar"?c.n[0]:c.n[1];}
 function akById(id){var f=AK_DB.filter(function(c){return c.id===id;});return f[0]||null;}
+function akFitPlayView(){
+ var pv=document.querySelector("#akWrap .ak-play-view");
+ if(!pv)return;
+ var tb=document.querySelector(".topbar"),dk=document.querySelector(".dock");
+ if(tb)pv.style.setProperty("--ak-top",tb.offsetHeight+"px");
+ if(dk)pv.style.setProperty("--ak-dock",dk.offsetHeight+"px");
+}
+window.addEventListener("resize",akFitPlayView);
 function akPaint(){
  var w=document.getElementById("akWrap");
  if(w){
   w.innerHTML=akHtml();
-  /* Pin the play bar exactly under the site's sticky topbar. */
-  var bar=w.querySelector(".ak-bar");
-  if(bar){var tb=document.querySelector(".topbar");bar.style.top=((tb?tb.offsetHeight:0)+4)+"px";}
+  /* v6.2: feed the play view the real chrome heights so its
+     100dvh-bounded flex column fits exactly between the site topbar
+     and the fixed dock — no sticky positioning anywhere. */
+  akFitPlayView();
  }
  akAnimStart();
 }
@@ -2503,12 +2529,13 @@ function akStageHtml(cls){
   +'<div class="ak-fly" id="akFlyT"><div class="ak-flip"><div class="ak-bob"><img src="'+esc(tImg)+'" alt="Tikki"/><span class="ak-kname">'+(S.lang==="ar"?"تيكي":"Tikki")+'</span></div></div></div>'
   +'<div class="ak-fly" id="akFlyP"><div class="ak-flip"><div class="ak-bob d2"><img src="'+esc(pImg)+'" alt="Plagg"/><span class="ak-kname">'+(S.lang==="ar"?"بلاغ":"Plagg")+'</span></div></div></div></div>';
 }
-/* Compact sticky kwami bar for active play (ask/think): the big
-   free-flight stage is gone during questions, so Tikki & Plagg stay
-   seated in this bar — avatars, speaker name, question counter and
-   progress — pinned under the site topbar (akPaint sets its exact
-   top offset). Idle bob + blink run on CSS; the wander animation
-   only exists on the intro/guess/win/concede stage. */
+/* Compact kwami bar for active play (ask/think): the big free-flight
+   stage is gone during questions, so Tikki & Plagg stay seated in this
+   bar — avatars, speaker name, question counter and progress — as a
+   normal in-flow element at the top of the bounded .ak-play-view
+   (v6.2; the v6.1 sticky version broke on a real phone). Idle bob +
+   blink run on CSS; the wander animation only exists on the
+   intro/guess/win/concede stage. */
 function akBarHtml(){
  var tk=pzChar("tikki"),pg=pzChar("plagg");
  var tImg=tk?tk.image:"assets/img-0179.webp",pImg=pg?pg.image:"assets/img-0180.webp";
@@ -2549,18 +2576,20 @@ function akHtml(){
  }
  if(AK.mode==="ask"){
   var q=AK_QS.filter(function(x){return x.a===(AK.st?AK.st.q:null);})[0];
+  h+='<div class="ak-play-view">';
   h+=akBarHtml();
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+=akFactsHtml();
   if(q){
-   h+='<div class="ak-bubble"><p class="ak-q">'+esc(S.lang==="ar"?q.q.ar:q.q.en)+"</p></div>";
-   h+='<div class="ak-answers">'
+   h+='<div class="ak-bubble ak-qwrap"><p class="ak-q">'+esc(S.lang==="ar"?q.q.ar:q.q.en)+"</p></div>";
+   h+='<div class="ak-answrap"><div class="ak-answers">'
     +'<button type="button" class="ak-ans" onclick="akAnswer(1)">'+esc(akT("ansYes"))+"</button>"
     +'<button type="button" class="ak-ans" onclick="akAnswer(0.5)">'+esc(akT("ansProb"))+"</button>"
     +'<button type="button" class="ak-ans" onclick="akAnswer(0)">'+esc(akT("ansDk"))+"</button>"
     +'<button type="button" class="ak-ans" onclick="akAnswer(-0.5)">'+esc(akT("ansProbNo"))+"</button>"
-    +'<button type="button" class="ak-ans" onclick="akAnswer(-1)">'+esc(akT("ansNo"))+"</button></div>";
+    +'<button type="button" class="ak-ans" onclick="akAnswer(-1)">'+esc(akT("ansNo"))+"</button></div></div>";
   }
+  h+="</div>";
   return h+"</div>";
  }
  if(AK.mode==="guess"){
@@ -2572,9 +2601,11 @@ function akHtml(){
   return h+"</div>";
  }
  if(AK.mode==="think"){
+  h+='<div class="ak-play-view">';
   h+=akBarHtml();
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+'</div>';
   h+=akFactsHtml();
+  h+="</div>";
   return h+"</div>";
  }
  if(AK.mode==="win"){
