@@ -680,6 +680,10 @@ body.intro-lock{overflow:hidden}
 .ak-guess .ak-gname{font-size:1.3rem;font-weight:900;margin-top:.6rem}
 .ak-pick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin-top:.8rem;max-height:300px;overflow:auto}
 .ak-search{width:100%;box-sizing:border-box;margin-top:.8rem}
+.ak-facts{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.6rem}
+.ak-facts-t{font-size:.78rem;font-weight:900;color:var(--gold)}
+.ak-chip{font-size:.74rem;font-weight:800;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.16rem .55rem}
+.ak-chip.soft{opacity:.72;border-style:dashed}
 @media (prefers-reduced-motion: reduce){.ak-fly .ak-bob{animation:none}.ak-spark{animation:none}}
 
 /* ============ NEWSFEED: أخبار الحلقات القادمة ============ */
@@ -1388,8 +1392,8 @@ function bgHtml(){
 
 /* ============ GAME 2: TIKKI & PLAGG GUESS YOU — تيكي وبلاغ يخمّنون ============ */
 var AK_STR={
-ar:{title:"تيكي وبلاغ يخمّنون 🐞🐾",intro:"فكّر بشخصية من ميراكيلوس… أي وحدة! رئيسية، جانبية، كوامي، حتى اللي ماتوا — وتيكي وبلاغ راح يخمّنونها من أسئلتهم. جاوب بصدق وشوف إذا يقدروا يمسكوك!",start:"ابدأوا التخمين ✨",qOf:"السؤال {a}",thinking:"تيكي وبلاغ يفكرون",guessIs:"خمّنّا! الشخصية هي:",isIt:"صح؟ هي هذي؟",yes:"نعم ✓",no:"لا ✗",ansYes:"نعم",ansProb:"غالباً",ansDk:"ما أعرف",ansProbNo:"غالباً لا",ansNo:"لا",winMsg:"عرفناها! 🎉 تيكي وبلاغ ما ينغلبون بسهولة… جرّب تخبّي عليهم شخصية أصعب!",topTitle:"طيب… وحدة من ذولا الثلاثة؟",none:"ولا وحدة منهم 😤",pickTitle:"زين، علّمنا: مين كنت تفكّر بيه؟",searchPh:"دوّر بالاسم…",thatWas:"كانت:",doneMsg:"المرة الجاية نمسكها أسرع! 😼",again:"العب مرة ثانية",askByT:"تيكي تسأل",askByP:"بلاغ يسأل"},
-en:{title:"Tikki & Plagg Guess You 🐞🐾",intro:"Think of a Miraculous character… any one! Main, side, kwami, even the ones who died — and Tikki & Plagg will guess who it is from their questions. Answer honestly and see if they can catch you!",start:"Start guessing ✨",qOf:"Question {a}",thinking:"Tikki & Plagg are thinking",guessIs:"We guessed! The character is:",isIt:"Right? Is that the one?",yes:"Yes ✓",no:"No ✗",ansYes:"Yes",ansProb:"Probably",ansDk:"Don't know",ansProbNo:"Probably not",ansNo:"No",winMsg:"We got it! 🎉 Tikki & Plagg are not easy to beat… try hiding a harder character!",topTitle:"OK… one of these three?",none:"None of them 😤",pickTitle:"Fine, tell us: who were you thinking of?",searchPh:"Search by name…",thatWas:"It was:",doneMsg:"Next time we will catch it faster! 😼",again:"Play again",askByT:"Tikki asks",askByP:"Plagg asks"}};
+ar:{title:"تيكي وبلاغ يخمّنون 🐞🐾",intro:"فكّر بشخصية من ميراكيلوس… أي وحدة! رئيسية، جانبية، كوامي، حتى اللي ماتوا — وتيكي وبلاغ راح يخمّنونها من أسئلتهم. جاوب بصدق وشوف إذا يقدروا يمسكوك!",start:"ابدأوا التخمين ✨",qOf:"السؤال {a}",thinking:"تيكي وبلاغ يفكرون",guessIs:"خمّنّا! الشخصية هي:",isIt:"صح؟ هي هذي؟",yes:"نعم ✓",no:"لا ✗",ansYes:"نعم",ansProb:"غالباً",ansDk:"ما أعرف",ansProbNo:"غالباً لا",ansNo:"لا",winMsg:"عرفناها! 🎉 تيكي وبلاغ ما ينغلبون بسهولة… جرّب تخبّي عليهم شخصية أصعب!",topTitle:"طيب… وحدة من ذولا الثلاثة؟",none:"ولا وحدة منهم 😤",pickTitle:"زين، علّمنا: مين كنت تفكّر بيه؟",searchPh:"دوّر بالاسم…",thatWas:"كانت:",doneMsg:"المرة الجاية نمسكها أسرع! 😼",again:"العب مرة ثانية",askByT:"تيكي تسأل",askByP:"بلاغ يسأل",factsTitle:"شنو عرفنا عن شخصيتك:"},
+en:{title:"Tikki & Plagg Guess You 🐞🐾",intro:"Think of a Miraculous character… any one! Main, side, kwami, even the ones who died — and Tikki & Plagg will guess who it is from their questions. Answer honestly and see if they can catch you!",start:"Start guessing ✨",qOf:"Question {a}",thinking:"Tikki & Plagg are thinking",guessIs:"We guessed! The character is:",isIt:"Right? Is that the one?",yes:"Yes ✓",no:"No ✗",ansYes:"Yes",ansProb:"Probably",ansDk:"Don't know",ansProbNo:"Probably not",ansNo:"No",winMsg:"We got it! 🎉 Tikki & Plagg are not easy to beat… try hiding a harder character!",topTitle:"OK… one of these three?",none:"None of them 😤",pickTitle:"Fine, tell us: who were you thinking of?",searchPh:"Search by name…",thatWas:"It was:",doneMsg:"Next time we will catch it faster! 😼",again:"Play again",askByT:"Tikki asks",askByP:"Plagg asks",factsTitle:"What we know about your character:"}};
 function akT(k){var d=AK_STR[S.lang]||AK_STR.en;var s=d[k];if(s==null)s=AK_STR.en[k];if(s==null)s=k;return s;}
 
 /*AK-ENGINE-START*/
@@ -1697,6 +1701,110 @@ var AK_PRE={
  tea:{a:"adu",min:2},
  gpa:{a:"eld",min:2},
 };
+/* ===== v3: ANSWER-BASED PREMISE LOCKING =====
+   v2 gated follow-up questions on the live POOL, which is invisible to the player:
+   a soft "probably not a kwami" left kwamis alive, so a kwami question could still
+   be asked and the game looked like it ignored the answer. v3 locks on the ANSWERS
+   themselves. Every question belongs to at most one premise group (or is general).
+   A group is BANNED for the rest of the game when:
+   (a) NEGATIVE LOCK — its premise question was answered لا / غالباً لا / ما أعرف
+       (for the powers group the premise is composite: holder OR kwami OR form OR
+       sentimonster — banned only once ALL of them were answered that way), or
+   (b) EXCLUSION — a premise the player confirmed (نعم / غالباً) cannot coexist
+       with the group (e.g. kwami ⇒ no student / parent / teacher / human-job
+       follow-ups). The existing hard elimination + AK_IMPL machinery still runs;
+   this layer is additional and keyed only on what the player actually said. */
+var AK_GROUPS={
+ kw:{prem:"kw",qs:["kw","wvi","che"]},
+ pow:{prem:["hol","kw","frm","sen"],qs:["hol","tim","tel","ele","emo","pro","ill","ven","siz","cre","des","str","obj"]},
+ adu:{prem:"adu",qs:["adu","par","gpa","tea"]},
+ stu:{prem:"stu",qs:["stu"]},
+ vil:{prem:"vil",qs:["vil","kdm","sen"]},
+ aku:{prem:"aku",qs:["aku","frm"]},
+ her:{prem:"her",qs:["her"]},
+ job:{prem:null,qs:["med","food","art","ant","sec","tec","fash","mus","spt","ani"]}
+};
+var AK_QGROUP={};
+for(var gk in AK_GROUPS){AK_GROUPS[gk].qs.forEach(function(a){AK_QGROUP[a]=gk;});}
+var AK_EXCL=[
+ {a:"kw",g:["stu","adu","job","aku","vil","her"],q:["rob"]},
+ {a:"stu",g:["adu"]},
+ {a:"adu",g:["stu"]},
+ {a:"kid",g:["adu","stu"]},
+ {a:"eld",g:["stu"]},
+ {a:"frm",g:["kw","vil","her"]},
+ {a:"sen",g:["kw","aku","stu","adu","her"]},
+ {a:"rob",g:["kw"]}
+];
+function akGroupBanned(st,g){
+ var G=AK_GROUPS[g];
+ if(!G)return false;
+ if(G.prem){
+  var ps=Object.prototype.toString.call(G.prem)==="[object Array]"?G.prem:[G.prem];
+  var all=true;
+  for(var i=0;i<ps.length;i++){
+   var v=st.ans[ps[i]];
+   if(v===undefined||v>0){all=false;break;}
+  }
+  if(all)return true;
+ }
+ for(var j=0;j<AK_EXCL.length;j++){
+  var r=AK_EXCL[j];
+  if(r.g&&st.ans[r.a]!==undefined&&st.ans[r.a]>=0.5&&r.g.indexOf(g)>-1)return true;
+ }
+ return false;
+}
+function akLocked(st,attr){
+ var g=AK_QGROUP[attr];
+ if(g&&akGroupBanned(st,g))return true;
+ for(var j=0;j<AK_EXCL.length;j++){
+  var r=AK_EXCL[j];
+  if(r.q&&st.ans[r.a]!==undefined&&st.ans[r.a]>=0.5&&r.q.indexOf(attr)>-1)return true;
+ }
+ return false;
+}
+/* Facts the player can SEE ("شنو عرفنا عن شخصيتك"): one chip per major attribute
+   the player actually answered (yes/probably/no/probably-not). Don't-know answers
+   teach nothing and produce no chip. [arPos, enPos, arNeg, enNeg] */
+var AK_FACT_ATTRS=["kw","frm","sen","rob","fem","adu","stu","kid","eld","her","vil","hol","aku","par","tea","gua","kdm","mai","ali","kno","new","spc","ric","bou","dup","agf"];
+var AK_FACTLBL={
+ kw:["كوامي","Kwami","مو كوامي","not a kwami"],
+ frm:["شكل أكوما","Akumatized form","مو شكل أكوما","not an akuma form"],
+ sen:["سينتيمونستر","Sentimonster","مو سينتيمونستر","not a sentimonster"],
+ rob:["روبوت","Robot","مو روبوت","not a robot"],
+ fem:["بنت","Girl","ولد","Boy"],
+ adu:["بالغ","Adult","مو بالغ","not an adult"],
+ stu:["طالب","Student","مو طالب","not a student"],
+ kid:["طفل صغير","Little kid","مو طفل","not a little kid"],
+ eld:["كبير بالسن","Elderly","مو كبير بالسن","not elderly"],
+ her:["بطل","Hero","مو بطل","not a hero"],
+ vil:["شرير","Villain","مو شرير","not a villain"],
+ hol:["حمل ميراكيلوس","Held a Miraculous","ما حمل ميراكيلوس","never held a Miraculous"],
+ aku:["تأكوم قبل","Was akumatized","ما تأكوم","never akumatized"],
+ par:["أب أو أم","Parent","مو أب ولا أم","not a parent"],
+ tea:["يشتغل بالمدرسة","Works at school","ما يشتغل بالمدرسة","doesn't work at school"],
+ gua:["حارس العلبة","Guardian of the box","مو حارس","not a guardian"],
+ kdm:["عضو بالمملكة","Kingdom member","مو عضو بالمملكة","not in the Kingdom"],
+ mai:["شخصية رئيسية","Main character","شخصية جانبية","side character"],
+ ali:["عايش","Alive","ميت","dead"],
+ kno:["يعرف هوية سرية","Knows a secret identity","ما يعرف الهويات","doesn't know the identities"],
+ new:["جديد (موسم ٦-٧)","New (seasons 6-7)","من المواسم الأولى","from earlier seasons"],
+ spc:["من حلقة خاصة","From a special","مو من حلقة خاصة","not from a special"],
+ ric:["غني أو مشهور","Rich or famous","مو غني ولا مشهور","not rich or famous"],
+ bou:["من عائلة بورجوا","Bourgeois family","مو من بورجوا","not a Bourgeois"],
+ dup:["عائلة دوبان-تشينغ","Dupain-Cheng family","مو من عائلة مارينيت","not Marinette's family"],
+ agf:["عائلة أغريست","Agreste family","مو من عائلة أغريست","not an Agreste"]
+};
+function akKnownFacts(st){
+ var out=[];
+ if(!st||!st.ans)return out;
+ AK_FACT_ATTRS.forEach(function(a){
+  var v=st.ans[a];
+  if(v===undefined||v===0||!AK_FACTLBL[a])return;
+  out.push({attr:a,val:v});
+ });
+ return out;
+}
 function akFacts(st){
  var f={},k;
  for(k in st.strong)f[k]=st.strong[k];
@@ -1712,7 +1820,7 @@ function akFacts(st){
  return f;
 }
 function akFreshState(){
- var st={scores:{},asked:{},n:0,rejected:0,extra:0,live:{},strong:{},q:null};
+ var st={scores:{},asked:{},n:0,rejected:0,extra:0,live:{},strong:{},ans:{},q:null};
  AK_DB.forEach(function(c){st.scores[c.id]=0;st.live[c.id]=true;});
  return st;
 }
@@ -1726,6 +1834,7 @@ function akRanked(st){
    whose tag contradicts it. Soft answers (probably / probably not) only move scores.
    "Don't know" changes nothing. */
 function akApplyAnswer(st,attr,val){
+ st.ans[attr]=val;
  if(!val)return;
  if(val===1||val===-1){
   st.strong[attr]=(val===1)?1:0;
@@ -1762,6 +1871,7 @@ function akPickQuestion(st){
   var a=AK_QS[qi].a;
   if(st.asked[a])continue;
   if(facts[a]!==undefined)continue;
+  if(akLocked(st,a))continue;
   if(!akPremiseOk(st,a,live))continue;
   var t=0,f=0;
   live.forEach(function(c){if(akTag(c,a))t++;else f++;});
@@ -2072,6 +2182,20 @@ function akStageHtml(cls){
   +'<div class="ak-fly" id="akFlyT"><div class="ak-flip"><div class="ak-bob"><img src="'+esc(tImg)+'" alt="Tikki"/><span class="ak-kname">'+(S.lang==="ar"?"تيكي":"Tikki")+'</span></div></div></div>'
   +'<div class="ak-fly" id="akFlyP"><div class="ak-flip"><div class="ak-bob d2"><img src="'+esc(pImg)+'" alt="Plagg"/><span class="ak-kname">'+(S.lang==="ar"?"بلاغ":"Plagg")+'</span></div></div></div></div>';
 }
+function akFactsHtml(){
+ if(!AK.st)return "";
+ var fs=akKnownFacts(AK.st);
+ if(!fs.length)return "";
+ var ar=S.lang==="ar";
+ var chips=fs.map(function(f){
+  var L=AK_FACTLBL[f.attr];
+  var txt=f.val>0?(ar?L[0]:L[1]):(ar?L[2]:L[3]);
+  var soft=Math.abs(f.val)===0.5;
+  if(soft)txt=(ar?"غالباً: ":"Probably: ")+txt;
+  return '<span class="ak-chip'+(soft?" soft":"")+'">'+esc(txt)+"</span>";
+ }).join("");
+ return '<div class="ak-facts"><span class="ak-facts-t">'+esc(akT("factsTitle"))+"</span>"+chips+"</div>";
+}
 function akCardHtml(c){
  if(c.img)return '<img src="'+esc(c.img)+'" alt="'+esc(akName(c))+'"/>';
  return '<div class="ak-namecard">'+esc(akName(c))+"</div>";
@@ -2091,6 +2215,7 @@ function akHtml(){
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
   h+='<p class="pz-prog">'+esc(akT("qOf").replace("{a}",String(AK.st.n+1)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+"</p>";
   h+='<div class="pz-bar"><i style="width:'+pct+'%"></i></div>';
+  h+=akFactsHtml();
   if(q){
    h+='<div class="ak-bubble"><p class="ak-who">'+esc(q.by==="tikki"?akT("askByT"):akT("askByP"))+'</p><p class="ak-q">'+esc(S.lang==="ar"?q.q.ar:q.q.en)+"</p></div>";
    h+='<div class="ak-answers">'
@@ -2106,6 +2231,7 @@ function akHtml(){
   var g=akById(AK.guessId);
   h+=akStageHtml("");
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
+  h+=akFactsHtml();
   h+='<div class="ak-guess"><p class="ak-q">'+esc(akT("guessIs"))+'</p>'+akCardHtml(g)+'<p class="ak-gname">'+esc(akName(g))+'</p><p class="sub">'+esc(akT("isIt"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akGuessYes()">'+esc(akT("yes"))+'</button><button type="button" class="mini-btn" onclick="akGuessNo()">'+esc(akT("no"))+"</button></div></div>";
   return h+"</div>";
  }
