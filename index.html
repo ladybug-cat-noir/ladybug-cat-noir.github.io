@@ -637,13 +637,34 @@ body.intro-lock{overflow:hidden}
 .bg-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:.9rem;align-items:center}
 
 /* ============ GAME 2: TIKKI & PLAGG GUESS (تيكي وبلاغ يخمّنون) ============ */
-/* v6.3: Tikki & Plagg are LIVE flying characters — full-body glow renders
-   (the screen-blend is baked into the asset alpha, so no black boxes and
-   no blend-mode flattening inside the 3D scene) in a CSS-3D perspective
-   scene: heading turns are real rotateY flips, banking is rotateZ from
-   turn rate, climb lean is rotateX, depth is translateZ under the
-   container's perspective, sparkle trails are canvas particles, and a
-   soft elliptical floor shadow tracks each kwami's height and depth. */
+/* v6.4: Tikki & Plagg are LIVE flying characters over the WHOLE game
+   card — full-body glow renders (the screen-blend is baked into the
+   asset alpha, so no black boxes and no blend-mode flattening inside
+   the 3D scene) in a CSS-3D perspective scene. v6.4 replaces the
+   target-wander of v6.3 with a depth-true ORBITAL model: each kwami
+   flies a Lissajous orbit whose depth phase is locked to the orbit —
+   at the front it is lower, larger (real translateZ under the layer's
+   perspective), brighter, with a bigger/closer shadow and a denser
+   sparkle ribbon; at the back it is higher, smaller, dimmer. Bodies
+   sway continuously (rotateY/rotateX), heading turns are real rotateY
+   flips, banking is rotateZ from turn rate, and free flight throws in
+   slow barrel rolls. The flight layer spans the entire game card in
+   every state (Baqer: "not a small box") — it is pointer-events:none
+   and the kwamis never park on the text. A 3-layer parallax starfield
+   drifts behind them. */
+#akWrap .pz-card{position:relative}
+.ak-flylayer{position:absolute;inset:0;overflow:hidden;border-radius:1rem;pointer-events:none;z-index:6;perspective:640px}
+.ak-stars{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.ak-stars i{position:absolute;inset:-60px;background-repeat:repeat;pointer-events:none}
+.ak-stars .s1{background-image:radial-gradient(circle,rgba(255,255,255,.55) 1px,transparent 1.7px),radial-gradient(circle,rgba(180,200,255,.38) 1px,transparent 1.7px);background-size:150px 150px,230px 230px;background-position:0 0,60px 90px;opacity:.35;animation:akStarsA 30s ease-in-out infinite alternate}
+.ak-stars .s2{background-image:radial-gradient(circle,rgba(255,255,255,.7) 1.4px,transparent 2.1px),radial-gradient(circle,rgba(255,220,170,.4) 1.2px,transparent 2px);background-size:210px 210px,310px 310px;background-position:30px 50px,110px 20px;opacity:.5;animation:akStarsB 20s ease-in-out infinite alternate}
+.ak-stars .s3{background-image:radial-gradient(circle,rgba(255,236,190,.9) 2px,transparent 2.9px),radial-gradient(circle,rgba(255,255,255,.6) 1.6px,transparent 2.4px);background-size:300px 300px,430px 430px;background-position:80px 30px,10px 140px;opacity:.6;animation:akStarsC 12s ease-in-out infinite alternate}
+@keyframes akStarsA{from{transform:translate3d(0,0,0)}to{transform:translate3d(-34px,14px,0)}}
+@keyframes akStarsB{from{transform:translate3d(0,0,0)}to{transform:translate3d(26px,-18px,0)}}
+@keyframes akStarsC{from{transform:translate3d(0,0,0)}to{transform:translate3d(-16px,-26px,0)}}
+.ak-flylayer.play .ak-fly{width:88px}
+.ak-flylayer.play .ak-fly img{height:72px;max-width:88px}
+.ak-flylayer.play .ak-fly .ak-kname{display:none}
 .ak-stage{position:relative;height:200px;margin-top:.4rem;overflow:hidden;border-radius:1rem;border:1px solid var(--border);background:radial-gradient(130% 140% at 50% -10%,#262c4e 0%,#161a30 52%,#0a0c18 100%);perspective:480px}
 .ak-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .ak-fly{position:absolute;left:0;top:0;width:118px;text-align:center;will-change:transform;pointer-events:none;z-index:2;transform-style:preserve-3d}
@@ -655,7 +676,7 @@ body.intro-lock{overflow:hidden}
 .ak-fly.nod .ak-bob{animation:akNod .45s ease-in-out}
 @keyframes akBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes akNod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px) scale(1.05)}70%{transform:translateY(-3px)}}
-.ak-stage.droop .ak-fly{filter:saturate(.6) brightness(.9)}
+.ak-flylayer.droop .ak-fly{filter:saturate(.6) brightness(.9)}
 .ak-kshadow{position:absolute;left:0;top:0;height:16px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(2,4,12,.55) 0%,rgba(2,4,12,0) 68%);filter:blur(2px);pointer-events:none;z-index:1;will-change:transform,opacity}
 .ak-cheese{position:absolute;left:0;top:0;font-size:30px;line-height:1;transition:opacity .35s ease;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 .ak-say{min-height:3.4rem}
@@ -692,18 +713,13 @@ body.intro-lock{overflow:hidden}
    the answers wrapper may scroll internally on very short screens. */
 .ak-play-view{display:flex;flex-direction:column;height:calc(100vh - var(--ak-top,72px) - var(--ak-dock,96px) - 2.8rem);height:calc(100dvh - var(--ak-top,72px) - var(--ak-dock,96px) - 2.8rem);min-height:330px}
 .pz-card.ak-play{margin-top:.1rem;padding:.5rem .75rem .55rem}
-/* v6.3 sky bar: during play the kwamis live in this bounded sky strip at
-   the top of the play view — the same kind of perspective scene as the
-   stage, with the speaker/counter info overlaid on a scrim at its bottom
-   edge and the progress as a hairline under it. The flight zone IS this
-   strip: a kwami can never reach the question card or the answers. */
-.ak-skybar{flex:none;position:relative;height:74px;border-radius:.9rem;overflow:hidden;border:1px solid var(--border);background:radial-gradient(130% 150% at 50% -20%,#262c4e 0%,#151830 55%,#0a0c18 100%);perspective:360px;box-shadow:var(--card-shadow)}
-.ak-skybar .ak-fly{width:54px}
-.ak-skybar .ak-fly img{height:44px;max-width:54px}
-.ak-skybar .ak-fly .ak-kname{display:none}
-.ak-skybar .ak-kshadow{height:9px}
-.ak-sky-info{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.34rem .6rem .32rem;background:linear-gradient(to top,rgba(5,6,14,.85) 30%,rgba(5,6,14,0));pointer-events:none}
-.ak-sky-prog{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(255,255,255,.10)}
+/* v6.4 info bar: during play the bar carries ONLY the speaker name,
+   the question counter and the progress hairline — the avatar minis
+   are gone because the real kwamis now fly over the whole card in
+   .ak-flylayer. The v6.2 bounded .ak-play-view layout is unchanged. */
+.ak-skybar{flex:none;position:relative;border-radius:.9rem;border:1px solid var(--border);background:linear-gradient(180deg,#1c2142 0%,#11142c 100%);box-shadow:var(--card-shadow);padding:.42rem .6rem .52rem}
+.ak-sky-info{display:flex;align-items:center;justify-content:space-between;gap:.5rem;pointer-events:none}
+.ak-sky-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.10);border-radius:0 0 .9rem .9rem;overflow:hidden}
 .ak-sky-prog i{display:block;height:100%;background:var(--gold);border-radius:0 3px 3px 0;transition:width .3s ease}
 .ak-bar-who{font-size:.78rem;font-weight:900;color:var(--gold);white-space:nowrap;flex:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .ak-bar-q{font-size:.72rem;font-weight:800;color:#dfe4ff;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.9)}
@@ -2344,24 +2360,39 @@ function akSay(moment,by,ctx){
   akLinePaint();
  }
 }
-/* ---- v6.3 LIVE FLIGHT: Tikki & Plagg as full-body flying characters in a
-   CSS-3D perspective scene. The outer .ak-fly wrapper carries position +
-   depth (translate3d with a real translateZ under the container's
-   perspective, so near kwamis genuinely loom larger); the inner
-   .ak-flip3d carries the 3D body language: heading flips (a rotateY tween,
-   ~450ms ease-in-out, so a kwami visibly TURNS AROUND in 3D instead of
-   sliding mirrored), banking (rotateZ from smoothed turn rate), climb
-   lean (rotateX from vertical speed), and reaction tweens — approving
-   rotateY spins, celebration barrel rolls (rotateX full turns), and a
-   rotateY head-shake wiggle. Sparkle trails are particles on a canvas
-   (pink = Tikki, green = Plagg); a soft elliptical floor shadow tracks
-   each kwami's x and scales/fades with its height and depth. The flight
-   container is the stage (intro/guess/win/concede) or the sky bar
-   (ask/think): during play the kwamis are physically confined to the sky
-   strip and can never cross the question card or the answer buttons. */
+/* ---- v6.4 LIVE FLIGHT: Tikki & Plagg as full-body flying characters
+   over the WHOLE game card. One .ak-flylayer (absolute inset:0,
+   pointer-events:none, CSS-3D perspective) is rendered inside the game
+   card in EVERY mode; the orbital engine below flies both kwamis
+   across the entire tab area — around the question card, down the
+   sides, across the header zone — they are never confined to a strip
+   and never park on the text. Motion model: each kwami rides a
+   Lissajous orbit (slow-drifting center, per-kwami radii/speeds/
+   phases, so they weave and cross) with its DEPTH PHASE LOCKED to the
+   orbit: front of the orbit = lower on screen + translateZ toward the
+   viewer under the layer's perspective (genuinely larger) + brighter
+   + bigger/closer floor shadow + denser sparkle ribbon; back = higher,
+   smaller, dimmer, shadow smaller/farther. Bodies are never flat for
+   long: continuous rotateY sway (±30°) and rotateX bob layer over the
+   v6.3 heading flips (450ms rotateY turns), banking (rotateZ from turn
+   rate) and climb lean; free flight adds a slow barrel roll every
+   ~7–12s per kwami. Reactions (approving spin, nod, head-shake, dart
+   to center on a guess, Plagg's cheese chase, win celebration, concede
+   droop) temporarily override the orbit via a blend factor, then blend
+   back. The painted swoosh in the source renders was cropped out of
+   the assets — the visible trail is a LIVE particle ribbon emitted
+   from each kwami's tail point every frame, inheriting its velocity,
+   so it curves, stretches and pools with the real flight path. A
+   3-layer parallax starfield drifts behind everything. */
 var AK_TIKI_IMG="assets/kwami-tikki-fly.webp",AK_PLAGG_IMG="assets/kwami-plagg-fly.webp";
-var AK_ANIM={started:false,visible:true,last:0,ents:null,cheese:null,nextCheese:11000,reduced:false,obsEl:null,state:"idle",parts:[],cv:null,ctx:null};
-function akAnimMake(side,fx,fy){return {side:side,fx:fx,fy:fy,x:0,y:0,z:-20,tx:0,ty:0,tz:-20,placed:false,wait:0,vx:0,vy:0,bank:0,lean:0,face:0,faceFrom:0,faceTo:0,faceT:1,tw:[],el:null,inner:null,shadow:null};}
+var AK_ANIM={started:false,visible:true,last:0,ents:null,cheese:null,cheeseTarget:null,nextCheese:11000,reduced:false,obsEl:null,obs:null,state:"idle",parts:[],cv:null,ctx:null,sm:{spm:1,rm:1,cy:0,dim:1}};
+function akAnimMake(side,fx,fy){
+ var tk=side==="tikki";
+ return {side:side,fx:fx,fy:fy,x:0,y:0,z:-20,placed:false,vx:0,vy:0,bank:0,lean:0,face:0,faceFrom:0,faceTo:0,faceT:1,tw:[],el:null,inner:null,shadow:null,
+  t:tk?1.7:6.3,depth01:0.5,sway:0,blend:0,ovx:0,ovy:0,ovz:0,dart:null,nextRoll:performance.now()+(tk?4200:9000),
+  orb:tk?{cx:0.46,cy:0.40,rx:0.34,ry:0.20,wx:6.2832/10.5,wy:6.2832/7.3,wd:6.2832/10.5,px:0,py:1.3,pd:0,dx:6.2832/26,dy:6.2832/21,ax:0.17,ay:0.13,qx:0.7,qy:2.0}
+        :{cx:0.54,cy:0.52,rx:0.345,ry:0.21,wx:6.2832/13,wy:6.2832/8.6,wd:6.2832/13,px:2.6,py:0.4,pd:2.6,dx:6.2832/29,dy:6.2832/24,ax:0.17,ay:0.13,qx:3.4,qy:5.1}};
+}
 function akEaseIO(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 function akEaseOut(t){return 1-Math.pow(1-t,3);}
 function akTween(e,kind,deg,dur){e.tw.push({kind:kind,deg:deg,start:performance.now(),dur:dur});}
@@ -2372,12 +2403,12 @@ function akReactAnim(by,val){
  else if(val===0.5){e.el.classList.remove("nod");void e.el.offsetWidth;e.el.classList.add("nod");}
  else if(val<0){akTween(e,"wig",val===-1?20:13,430);}
 }
-function akFlightBox(){return document.getElementById("akStage")||document.getElementById("akSky");}
+function akFlightBox(){return document.getElementById("akFlyLayer")||document.getElementById("akStage")||document.getElementById("akSky");}
 function akStageSync(){
  var st=document.getElementById("akStage");
- if(!st)return;
- st.classList.toggle("celebrate",AK.mode==="win");
- st.classList.toggle("droop",AK.mode==="concede");
+ if(st){st.classList.toggle("celebrate",AK.mode==="win");st.classList.toggle("droop",AK.mode==="concede");}
+ var fl=document.getElementById("akFlyLayer");
+ if(fl){fl.classList.toggle("celebrate",AK.mode==="win");fl.classList.toggle("droop",AK.mode==="concede");}
 }
 function akAnimGrab(){
  if(!AK_ANIM.ents)return;
@@ -2389,7 +2420,14 @@ function akAnimGrab(){
  AK_ANIM.ctx=AK_ANIM.cv?AK_ANIM.cv.getContext("2d"):null;
  if(box&&"IntersectionObserver" in window&&AK_ANIM.obsEl!==box){
   AK_ANIM.obsEl=box;
-  new IntersectionObserver(function(es){AK_ANIM.visible=es[0].isIntersecting;},{threshold:0.03}).observe(box);
+  /* v6.4 fix: disconnect the previous observer and ignore callbacks
+     from stale layers — akPaint recreates the layer on every render,
+     and a removed layer's observer firing isIntersecting=false AFTER
+     the new layer's callback could latch AK_ANIM.visible=false and
+     freeze the flight for good. */
+  if(AK_ANIM.obs)AK_ANIM.obs.disconnect();
+  AK_ANIM.obs=new IntersectionObserver(function(es){if(es[0].target===box)AK_ANIM.visible=es[0].isIntersecting;},{threshold:0.03});
+  AK_ANIM.obs.observe(box);
  }
 }
 function akAnimStart(){
@@ -2408,17 +2446,17 @@ function akBurst(e,n){
  var cy=e.placed?e.y+e.el.offsetHeight/2:(box?box.clientHeight/2:40);
  var col=e.side==="tikki"?"255,93,162":"125,255,106";
  for(var i=0;i<(n||22);i++){
-  var a=Math.random()*Math.PI*2,sp=0.4+Math.random()*1.6;
-  AK_ANIM.parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.3,life:1,decay:0.012+Math.random()*0.014,size:1.2+Math.random()*2.2,col:Math.random()<0.25?"255,205,80":col,star:false});
+  var a=Math.random()*Math.PI*2,sp=0.02+Math.random()*0.085;
+  AK_ANIM.parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.015,age:0,life0:0.7+Math.random()*0.5,size:1.2+Math.random()*2.2,col:Math.random()<0.25?"255,205,80":col,star:false,tw:Math.random()*6.283,twf:6+Math.random()*4});
  }
 }
 function akDartCenter(){
  if(!AK_ANIM.ents)return;
  var box=akFlightBox();if(!box)return;
- var W=box.clientWidth,H=box.clientHeight;
+ var W=box.clientWidth,H=box.clientHeight,now=performance.now();
  ["tikki","plagg"].forEach(function(k,i){
   var e=AK_ANIM.ents[k];if(!e||!e.el)return;
-  e.tx=W*(i?0.56:0.30);e.ty=Math.max(0,H*0.14);e.tz=55;e.wait=1500;
+  e.dart={x:W*(i?0.58:0.30),y:H*0.30,z:60,until:now+1700};
   if(!AK_ANIM.reduced)akTween(e,"ry",360,720);
  });
 }
@@ -2432,53 +2470,76 @@ function akAnimTick(ts){
  if(!W||!H)return;
  var state=(AK_AI.busy||AK.mode==="ask"||AK.mode==="think")?"thinking":(AK.mode==="win"?"celebrate":(AK.mode==="concede"?"droop":(AK.mode==="guess"?"guess":"idle")));
  AK_ANIM.state=state;
+ /* state mix: orbit speed / radii / center height / depth dimming ease
+    toward per-state targets so state changes never jolt the orbit. */
+ var sm=AK_ANIM.sm,tSpm=1,tRm=1,tCy=0,tDim=1;
+ if(state==="thinking"){tSpm=0.85;tRm=0.95;}
+ else if(state==="celebrate"){tSpm=1.45;tRm=1.08;}
+ else if(state==="droop"){tSpm=0.4;tRm=0.5;tCy=0.30;tDim=0.45;}
+ var lk=Math.min(1,dt*0.0016);
+ sm.spm+=(tSpm-sm.spm)*lk;sm.rm+=(tRm-sm.rm)*lk;sm.cy+=(tCy-sm.cy)*lk;sm.dim+=(tDim-sm.dim)*lk;
  akAnimMove(AK_ANIM.ents.tikki,box,W,H,dt,state,ts);
  akAnimMove(AK_ANIM.ents.plagg,box,W,H,dt,state,ts);
  akAnimCheese(box,W,H,dt,state);
- akAnimTrail(box,W,H,dt,state);
+ akAnimTrail(box,W,H,dt,state,ts);
 }
 function akAnimMove(e,box,W,H,dt,state,ts){
  if(!e.el||!box.contains(e.el))return;
  var ew=e.el.offsetWidth||100,eh=e.el.offsetHeight||100;
- var maxX=Math.max(0,W-ew),maxY=Math.max(0,H-eh);
- if(!e.placed){e.x=e.fx*maxX;e.y=e.fy*maxY;e.tx=e.x;e.ty=e.y;e.placed=true;}
- if(e.x>maxX)e.x=maxX;if(e.y>maxY)e.y=maxY;if(e.x<0)e.x=0;if(e.y<0)e.y=0;
+ var MW=Math.max(10,W-ew),MH=Math.max(10,H-eh);
  if(AK_ANIM.reduced){
+  e.x=e.fx*MW;e.y=e.fy*MH;e.z=0;e.depth01=0.5;
   e.el.style.transform="translate3d("+e.x+"px,"+e.y+"px,0px)";
   if(e.shadow)e.shadow.style.opacity="0";
   return;
  }
- e.wait-=dt;
- var dx=e.tx-e.x,dy=e.ty-e.y,dist=Math.sqrt(dx*dx+dy*dy);
- if(dist<7){
-  if(e.wait<=0){
-   e.wait=450+Math.random()*1300;
-   var nx,ny;
-   if(state==="thinking"){nx=W*(e.side==="tikki"?0.16:0.62)+(Math.random()*40-20);ny=Math.random()*Math.max(4,maxY*0.4);}
-   else if(state==="celebrate"){nx=Math.random()*maxX;ny=Math.random()*maxY*0.7;if(Math.random()<0.30)akTween(e,"rx",360,760);}
-   else if(state==="droop"){nx=Math.random()*maxX;ny=maxY*(0.74+Math.random()*0.2);}
-   else if(state==="guess"){nx=W*(e.side==="tikki"?0.30:0.56);ny=Math.max(0,H*0.14);}
-   else{nx=Math.random()*maxX;ny=Math.random()*maxY*0.8;}
-   e.tx=Math.max(0,Math.min(maxX,nx));e.ty=Math.max(0,Math.min(maxY,ny));
-   e.tz=-100+Math.random()*180;
-   if(Math.random()<0.12&&state!=="droop")akTween(e,"ry",360,700);
-  }
- }else{
-  var k=Math.min(1,dt*(state==="celebrate"?0.0034:(state==="thinking"?0.0024:(state==="droop"?0.0009:0.0016))));
-  var ox=e.x,oy=e.y;
-  e.x+=dx*k;e.y+=dy*k;
-  var ivx=(e.x-ox)/Math.max(1,dt),ivy=(e.y-oy)/Math.max(1,dt);
-  e.vx+=(ivx-e.vx)*0.12;e.vy+=(ivy-e.vy)*0.12;
+ var now=performance.now(),sm=AK_ANIM.sm,o=e.orb;
+ e.t+=dt/1000*sm.spm;
+ var t=e.t;
+ /* depth phase locked to the orbit: front (depth01→1) is lower on
+    screen, near the viewer; back (→0) is higher and far. */
+ var depth01=0.5+0.5*Math.sin(t*o.wd+o.pd);
+ if(state==="droop")depth01*=sm.dim;
+ e.depth01=depth01;
+ var cx=o.cx+o.ax*Math.sin(t*o.dx+o.qx),cy=o.cy+sm.cy+o.ay*Math.sin(t*o.dy+o.qy);
+ var ox=(cx+o.rx*sm.rm*Math.sin(t*o.wx+o.px))*MW;
+ var oy=(cy+o.ry*sm.rm*Math.sin(t*o.wy+o.py)+(depth01-0.5)*0.15)*MH;
+ var oz=-125+depth01*215;
+ /* overrides (guess dart / Plagg's cheese chase) blend over the orbit,
+    then blend back — the orbit phase keeps advancing underneath. */
+ if(e.dart&&now>=e.dart.until)e.dart=null;
+ var ov=e.dart||(e.side==="plagg"?AK_ANIM.cheeseTarget:null);
+ if(ov){
+  if(e.blend<=0){e.ovx=e.x;e.ovy=e.y;e.ovz=e.z;}
+  e.blend=Math.min(1,e.blend+dt/220);
+  var ok=Math.min(1,dt*0.005);
+  e.ovx+=(ov.x-e.ovx)*ok;e.ovy+=(ov.y-e.ovy)*ok;e.ovz+=(((ov.z!=null)?ov.z:20)-e.ovz)*ok;
+ }else if(e.blend>0){
+  e.blend=Math.max(0,e.blend-dt/420);
+  var ok2=Math.min(1,dt*0.005);
+  e.ovx+=(ox-e.ovx)*ok2;e.ovy+=(oy-e.ovy)*ok2;e.ovz+=(oz-e.ovz)*ok2;
  }
- e.z+=(e.tz-e.z)*Math.min(1,dt*0.0011);
+ var nx=ox*(1-e.blend)+e.ovx*e.blend,ny=oy*(1-e.blend)+e.ovy*e.blend,nz=oz*(1-e.blend)+e.ovz*e.blend;
+ nx=Math.max(-6,Math.min(MW+6,nx));ny=Math.max(-4,Math.min(MH+4,ny));
+ var px=e.x,py=e.y;
+ if(!e.placed){e.placed=true;px=nx;py=ny;}
+ e.x=nx;e.y=ny;e.z=nz;
+ var ivx=(e.x-px)/Math.max(1,dt),ivy=(e.y-py)/Math.max(1,dt);
+ e.vx+=(ivx-e.vx)*0.14;e.vy+=(ivy-e.vy)*0.14;
+ /* heading flip: a real 450ms rotateY turn when the heading reverses. */
  var want=(e.vx<-0.012)?180:(e.vx>0.012?0:null);
  if(want!==null&&want!==e.faceTo&&e.faceT>=1){e.faceFrom=e.face;e.faceTo=want;e.faceT=0;}
  if(e.faceT<1){e.faceT=Math.min(1,e.faceT+dt/450);e.face=e.faceFrom+(e.faceTo-e.faceFrom)*akEaseIO(e.faceT);}
  var bankT=Math.max(-26,Math.min(26,-e.vx*95));
- var leanT=Math.max(-15,Math.min(15,e.vy*60))+(state==="thinking"?Math.sin(ts/480+(e.side==="tikki"?0:2.1))*5:0);
+ var leanT=Math.max(-15,Math.min(15,e.vy*60))+(state==="thinking"?Math.sin(ts/480+(e.side==="tikki"?0:2.1))*4:0);
  if(state==="droop"){bankT=10;leanT=12;}
  e.bank+=(bankT-e.bank)*0.08;e.lean+=(leanT-e.lean)*0.08;
- var ry=0,rx=0,now=performance.now();
+ /* constant body life: continuous sway layered under flips/reactions. */
+ var swayY=Math.sin(t*0.85+(e.side==="tikki"?0.4:2.8))*30;
+ var swayX=Math.sin(t*1.18+(e.side==="tikki"?1.9:0.2))*7;
+ e.sway=swayY;
+ if((state==="idle"||state==="celebrate")&&now>=e.nextRoll){akTween(e,"rx",360,950);e.nextRoll=now+7000+Math.random()*5000;}
+ var ry=0,rx=0;
  e.tw=e.tw.filter(function(tw){return now-tw.start<tw.dur;});
  for(var i=0;i<e.tw.length;i++){
   var tw=e.tw[i],pr=(now-tw.start)/tw.dur;
@@ -2487,38 +2548,64 @@ function akAnimMove(e,box,W,H,dt,state,ts){
   else if(tw.kind==="wig")ry+=Math.sin(pr*Math.PI*3)*tw.deg*(1-pr);
  }
  e.el.style.transform="translate3d("+e.x+"px,"+e.y+"px,"+e.z+"px)";
- if(e.inner)e.inner.style.transform="rotateY("+(e.face+ry)+"deg) rotateX("+(e.lean+rx)+"deg) rotateZ("+e.bank+"deg)";
- if(e.shadow){
-  var depthF=Math.max(0,Math.min(1,(e.z+110)/200)),highF=maxY?1-(e.y/maxY):0;
-  var sw=ew*0.66*(0.6+depthF*0.45)*(1-highF*0.3);
-  e.shadow.style.width=sw+"px";
-  e.shadow.style.transform="translate("+(e.x+ew/2-sw/2)+"px,"+(H-13)+"px)";
-  e.shadow.style.opacity=(0.14+depthF*0.2+(1-highF)*0.12).toFixed(3);
+ e.el.style.zIndex=String(100+Math.round(e.z));
+ if(e.inner){
+  e.inner.style.transform="rotateY("+(e.face+swayY+ry)+"deg) rotateX("+(e.lean+swayX+rx)+"deg) rotateZ("+e.bank+"deg)";
+  e.inner.style.filter="brightness("+(0.78+0.34*depth01).toFixed(3)+")";
  }
- if(state!=="droop"&&dist>26&&Math.random()<0.65){
-  AK_ANIM.parts.push({x:e.x+ew/2+(Math.random()*16-8),y:e.y+eh*0.62+(Math.random()*10-5),vx:(Math.random()-0.5)*0.14,vy:0.10+Math.random()*0.16,life:1,decay:0.016+Math.random()*0.012,size:1+Math.random()*2,col:e.side==="tikki"?"255,93,162":"125,255,106",star:Math.random()<0.3});
+ if(e.shadow){
+  var sw=ew*0.7*(0.5+0.55*depth01);
+  var sy=e.y+eh*(0.98+(1-depth01)*0.5);
+  e.shadow.style.width=sw+"px";
+  e.shadow.style.transform="translate("+(e.x+ew/2-sw/2)+"px,"+sy+"px)";
+  e.shadow.style.opacity=(0.08+0.20*depth01).toFixed(3);
+  e.shadow.style.zIndex=String(99+Math.round(e.z));
+ }
+ /* live ribbon trail: emitted from the tail point every frame while
+    moving, inheriting the kwami's velocity, so the stream curves
+    behind the real flight path; density/size scale with depth. */
+ if(state!=="droop"){
+  var spd=Math.sqrt(e.vx*e.vx+e.vy*e.vy);
+  if(spd>0.006){
+   var n=spd>0.05?3:2;
+   var mx=e.x+ew/2,my=e.y+eh*0.60;
+   var bx=mx-e.vx*150,by=my-e.vy*150;
+   var dsz=0.7+0.6*depth01;
+   var base=e.side==="tikki"?"255,93,162":"125,255,106",wht=e.side==="tikki"?"255,246,250":"242,255,242";
+   for(var j=0;j<n;j++){
+    AK_ANIM.parts.push({x:bx+(Math.random()*12-6),y:by+(Math.random()*9-4.5),vx:e.vx*0.35+(Math.random()-0.5)*0.02,vy:e.vy*0.35+(Math.random()-0.5)*0.02+0.004,age:0,life0:0.7+Math.random()*0.5,size:(1.1+Math.random()*1.9)*dsz,col:Math.random()<0.22?wht:base,star:Math.random()<0.22,tw:Math.random()*6.283,twf:5+Math.random()*5});
+   }
+  }
  }
 }
-function akAnimTrail(box,W,H,dt,state){
+function akAnimTrail(box,W,H,dt,state,ts){
  var cv=AK_ANIM.cv,ctx=AK_ANIM.ctx;
  if(!cv||!ctx||AK_ANIM.reduced){if(ctx)ctx.clearRect(0,0,W,H);return;}
  var dpr=Math.min(1.5,window.devicePixelRatio||1);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.clearRect(0,0,W,H);
- if(box.id==="akStage"&&Math.random()<0.06&&AK_ANIM.parts.length<150){
-  AK_ANIM.parts.push({x:Math.random()*W,y:Math.random()*H*0.8,vx:0,vy:-0.02,life:0.7,decay:0.008,size:0.8+Math.random()*1.4,col:"255,230,160",star:true});
+ var tSec=ts/1000;
+ /* ambient sparkles drifting slowly through the whole section, so
+    the environment itself feels alive between the kwamis. */
+ if(Math.random()<0.05&&AK_ANIM.parts.length<240){
+  AK_ANIM.parts.push({x:Math.random()*W,y:Math.random()*H*0.9,vx:(Math.random()-0.5)*0.008,vy:-0.004-Math.random()*0.006,age:0,life0:2.2+Math.random()*1.8,size:0.8+Math.random()*1.3,col:"255,230,160",star:true,tw:Math.random()*6.283,twf:3+Math.random()*3});
  }
  ctx.globalCompositeOperation="lighter";
  for(var i=AK_ANIM.parts.length-1;i>=0;i--){
   var p=AK_ANIM.parts[i];
-  p.life-=p.decay*(dt/16.7);
-  if(p.life<=0){AK_ANIM.parts.splice(i,1);continue;}
+  p.age+=dt/1000;
+  if(p.age>=p.life0){AK_ANIM.parts.splice(i,1);continue;}
+  var drag=Math.exp(-1.15*(dt/1000));
+  p.vx*=drag;p.vy=p.vy*drag-0.000012*dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;
-  var r=p.size*(0.5+p.life*0.7),a=Math.max(0,Math.min(1,p.life));
+  var frac=1-p.age/p.life0;
+  var osc=p.twf?(0.62+0.38*Math.sin(p.tw+tSec*p.twf)):1;
+  var a=Math.max(0,Math.min(1,frac*osc));
+  var r=p.size*(0.45+0.75*frac)*(p.twf?(0.72+0.28*Math.sin(p.tw+tSec*p.twf)):1);
   ctx.beginPath();
   ctx.fillStyle="rgba("+p.col+","+(a*0.85).toFixed(3)+")";
-  ctx.arc(p.x,p.y,r,0,6.2832);
+  ctx.arc(p.x,p.y,Math.max(0.3,r),0,6.2832);
   ctx.fill();
   if(p.star){
    ctx.fillStyle="rgba("+p.col+","+(a*0.5).toFixed(3)+")";
@@ -2527,14 +2614,15 @@ function akAnimTrail(box,W,H,dt,state){
   }
  }
  ctx.globalCompositeOperation="source-over";
- if(AK_ANIM.parts.length>170)AK_ANIM.parts.splice(0,AK_ANIM.parts.length-170);
+ if(AK_ANIM.parts.length>300)AK_ANIM.parts.splice(0,AK_ANIM.parts.length-300);
 }
 function akAnimCheese(box,W,H,dt,state){
  var el=document.getElementById("akCheese");
  if(!el)return;
- if(AK_ANIM.reduced){el.style.opacity="0";return;}
+ if(AK_ANIM.reduced){el.style.opacity="0";AK_ANIM.cheeseTarget=null;return;}
  var C=AK_ANIM.cheese,p=AK_ANIM.ents.plagg;
  if(!C){
+  AK_ANIM.cheeseTarget=null;
   AK_ANIM.nextCheese-=dt;
   if(AK_ANIM.nextCheese<=0&&(state==="idle"||state==="thinking")&&p.el){
    AK_ANIM.cheese={x:44+Math.random()*Math.max(10,W-88),y:40+Math.random()*Math.max(10,H-90)};
@@ -2544,13 +2632,13 @@ function akAnimCheese(box,W,H,dt,state){
   return;
  }
  var pw=p.el?p.el.offsetWidth:100,ph=p.el?p.el.offsetHeight:100;
- p.tx=Math.max(0,Math.min(W-pw,C.x-pw/2));p.ty=Math.max(0,Math.min(H-ph,C.y-ph/2));p.wait=0;
+ AK_ANIM.cheeseTarget={x:Math.max(0,Math.min(W-pw,C.x-pw/2)),y:Math.max(0,Math.min(H-ph,C.y-ph/2)),z:10};
  var dx=(p.x+pw/2)-C.x,dy=(p.y+ph/2)-C.y;
- if(Math.sqrt(dx*dx+dy*dy)<19){
+ if(Math.sqrt(dx*dx+dy*dy)<22){
   el.style.opacity="0";
   if(p.el){p.el.classList.remove("nod");void p.el.offsetWidth;p.el.classList.add("nod");}
   akBurst(p,8);
-  AK_ANIM.cheese=null;AK_ANIM.nextCheese=13000+Math.random()*9000;
+  AK_ANIM.cheese=null;AK_ANIM.cheeseTarget=null;AK_ANIM.nextCheese=13000+Math.random()*9000;
  }
 }
 
@@ -2632,27 +2720,35 @@ function akFlyHtml(side){
  var nm=tikki?(S.lang==="ar"?"تيكي":"Tikki"):(S.lang==="ar"?"بلاغ":"Plagg");
  return '<div class="ak-fly '+side+'" id="'+(tikki?"akFlyT":"akFlyP")+'"><div class="ak-flip3d"><div class="ak-bob'+(tikki?"":" d2")+'"><img src="'+(tikki?AK_TIKI_IMG:AK_PLAGG_IMG)+'" alt="'+nm+'"/><span class="ak-kname">'+nm+'</span></div></div></div>';
 }
-function akStageHtml(cls){
- return '<div class="ak-stage" id="akStage"><canvas class="ak-trail"></canvas>'
+/* v6.4 flight layer: spans the ENTIRE game card in every mode. Holds
+   the parallax starfield, the trail canvas, the floor shadows, the
+   cheese and both kwamis. Rendered by akHtml() as the card's first
+   child; akAnimGrab() re-binds the entity elements after each paint. */
+function akFlyLayerHtml(){
+ var play=(AK.mode==="ask"||AK.mode==="think")?" play":"";
+ return '<div class="ak-flylayer'+play+'" id="akFlyLayer">'
+  +'<div class="ak-stars"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>'
+  +'<canvas class="ak-trail"></canvas>'
   +'<div class="ak-kshadow" id="akShT"></div><div class="ak-kshadow" id="akShP"></div>'
   +'<span class="ak-cheese" id="akCheese" aria-hidden="true">🧀</span>'
   +akFlyHtml("tikki")+akFlyHtml("plagg")+"</div>";
 }
-/* Sky bar for active play (ask/think): the kwamis live as full-body
-   flying characters inside this bounded perspective strip at the top of
-   the .ak-play-view — the same live flight engine as the stage, confined
-   to the strip, with speaker/counter overlaid on a scrim. v6.2's seated
-   circular avatars are gone; the bounded in-flow layout (no sticky, no
-   page scroll) is unchanged. */
+function akStageHtml(cls){
+ /* v6.4: the stage is now just a decorative sky band — the kwamis,
+   shadows, cheese and trails all live in .ak-flylayer above it. */
+ return '<div class="ak-stage" id="akStage"></div>';
+}
+/* Info bar for active play (ask/think): speaker name + question
+   counter + progress ONLY (v6.4) — the kwamis themselves fly over the
+   whole card in .ak-flylayer, so the bar needs no avatar minis. The
+   v6.2 bounded .ak-play-view layout is unchanged. */
 function akBarHtml(){
  var who="";
  if(AK.mode==="ask"&&AK.st){var q=AK_QS.filter(function(x){return x.a===AK.st.q;})[0];if(q)who=q.by==="tikki"?akT("askByT"):akT("askByP");}
  else if(AK.mode==="think"){who=AK.thinkBy==="tikki"?akT("askByT"):akT("askByP");}
  var qn=AK.st?AK.st.n+1:1;
  var pct=AK.st?Math.min(100,Math.round(AK.st.n/35*100)):0;
- return '<div class="ak-skybar" id="akSky"><canvas class="ak-trail"></canvas>'
-  +'<div class="ak-kshadow" id="akShT"></div><div class="ak-kshadow" id="akShP"></div>'
-  +akFlyHtml("tikki")+akFlyHtml("plagg")
+ return '<div class="ak-skybar" id="akSky">'
   +'<div class="ak-sky-info"><span class="ak-bar-who">'+esc(who)+'</span><span class="ak-bar-q">'+esc(akT("qOf").replace("{a}",String(qn)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+'</span></div>'
   +'<div class="ak-sky-prog"><i style="width:'+pct+'%"></i></div></div>';
 }
@@ -2676,6 +2772,7 @@ function akCardHtml(c){
 }
 function akHtml(){
  var h='<div class="pz-card card-pro'+((AK.mode==="ask"||AK.mode==="think")?" ak-play":"")+'"><h3 class="sec-title" style="font-size:1.15rem">'+esc(akT("title"))+"</h3>";
+ h+=akFlyLayerHtml();
  if(AK.mode==="intro"){
   h+=akStageHtml("");
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
