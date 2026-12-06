@@ -1638,8 +1638,8 @@ var AK_QS=[
 {a:"mis",by:"tikki",q:{ar:"مشاغب؟ يحب المقالب والفوضى ويضحك على الكل؟",en:"Are they mischievous? Loving pranks, chaos and a good laugh?"}},
 {a:"emo",by:"plagg",q:{ar:"قوته تشتغل على مشاعر الناس؟ يحس بيهم ويأثر عليهم؟",en:"Does their power work on people emotions, sensing and shaping them?"}},
 {a:"pro",by:"tikki",q:{ar:"قوته حماية؟ درع وصدّ وحماية للناس اللي حوله؟",en:"Is their power about protection? Shields and guarding others?"}},
-{a:"frm",by:"plagg",q:{ar:"الشخصية هي نفسها شكل شرير مكوّن بالأكوما؟ يعني النسخة الشريرة من شخص طبيعي؟",en:"Is the character itself an akumatized villain form — the evil version of a normal person?"}},
-{a:"sen",by:"tikki",q:{ar:"هو سينتيمونستر؟ وحش مصنوع بقوة ميراكيلوس الطاووس؟",en:"Are they a sentimonster, a creature created with the Peacock Miraculous?"}},
+{a:"frm",by:"plagg",q:{ar:"الشخصية متحوّلة؟ يعني شكل متأكوم/شرير لشخصية أصلية؟",en:"Is the character transformed — the akumatized/villain form of an original character?"}},
+{a:"sen",by:"tikki",q:{ar:"هي وحش مشاعر؟ (سينتيمونستر، مخلوق مصنوع من مشاعر شخص)",en:"Is it an emotion monster? A sentimonster — a creature created from someone's emotions?"}},
 {a:"rob",by:"plagg",q:{ar:"هو روبوت أو ذكاء اصطناعي؟ مو كائن حي من لحم ودم؟",en:"Are they a robot or an AI, not a living creature of flesh and blood?"}},
 {a:"spc",by:"tikki",q:{ar:"شفناه أساساً بحلقة خاصة؟ نيويورك، شنغهاي، باريس الموازية أو لندن؟",en:"Did they mainly appear in a special — New York, Shanghai, the Re-Verse Paris or London?"}},
 {a:"kdm",by:"plagg",q:{ar:"هو عضو بـ«المملكة»؟ التنظيم السري اللي يشتغل ضد الأبطال من الخفاء؟",en:"Are they a member of the Kingdom, the secret organisation working against the heroes?"}},
@@ -1862,11 +1862,48 @@ function akPremiseOk(st,attr,live){
  live.forEach(function(c){if(akTag(c,p.a))n++;});
  return n>=p.min;
 }
+/* ===== v4: OPENING CATEGORY TREE + ANTI-REPETITION =====
+   Baqer: "the basic separators are missing — is it a female or a male, a
+   kwami, an emotion monster, a transformed form, anything?" v4 opens every
+   game with a category phase: while the live pool still spans more than
+   one KIND of being, the picker may only choose among the separator
+   questions (best split among separators only), so the game first settles
+   WHAT KIND of being the character is before drilling into details.
+   Separators already answered, decided by implications, or banned by the
+   v3 premise locks are skipped; once the pool sits inside one kind (or no
+   separator can split it any more) the normal v3 picker takes over.
+   Anti-repetition: among questions whose split score is within 10% of the
+   best available, the pick is random, so games no longer follow one fixed
+   script — while the no-repeat rule inside a single game stays absolute. */
+var AK_SEP=["fem","kw","sen","frm","rob","her","vil","adu","stu"];
+function akKindOf(c){
+ if(c.tg.kw)return "kw";
+ if(c.tg.sen)return "sen";
+ if(c.tg.rob)return "rob";
+ if(c.tg.frm)return "frm";
+ return "person";
+}
+function akKindSpans(live){
+ var seen={},n=0;
+ for(var i=0;i<live.length;i++){var k=akKindOf(live[i]);if(!seen[k]){seen[k]=1;n++;}}
+ return n>1;
+}
+function akPickFrom(cands,liveN){
+ /* cands: [{a,d}] where d=|true-false| over the live pool. Split score is
+    liveN-d (higher = more balanced); choose randomly among every candidate
+    whose score is within 10% of the best score available. */
+ var bestS=-1,i,s;
+ for(i=0;i<cands.length;i++){s=liveN-cands[i].d;if(s>bestS)bestS=s;}
+ var elig=[];
+ for(i=0;i<cands.length;i++){if(liveN-cands[i].d>=0.9*bestS)elig.push(cands[i].a);}
+ if(!elig.length)return null;
+ return elig[Math.floor(Math.random()*elig.length)];
+}
 function akPickQuestion(st){
  var live=akLiveList(st);
  if(live.length<2)return null;
  var facts=akFacts(st);
- var best=null,bestScore=null;
+ var all=[],sep=[];
  for(var qi=0;qi<AK_QS.length;qi++){
   var a=AK_QS[qi].a;
   if(st.asked[a])continue;
@@ -1876,10 +1913,15 @@ function akPickQuestion(st){
   var t=0,f=0;
   live.forEach(function(c){if(akTag(c,a))t++;else f++;});
   if(!t||!f)continue;
-  var d=Math.abs(t-f);
-  if(bestScore===null||d<bestScore){bestScore=d;best=a;}
+  var cand={a:a,d:Math.abs(t-f)};
+  all.push(cand);
+  if(AK_SEP.indexOf(a)>-1)sep.push(cand);
  }
- return best;
+ /* Opening phase: kind not settled yet and a separator can still split
+    the pool — the next question MUST be a separator. */
+ if(akKindSpans(live)&&sep.length)return akPickFrom(sep,live.length);
+ if(all.length)return akPickFrom(all,live.length);
+ return null;
 }
 function akShouldGuess(st){
  var live=akLiveList(st);
