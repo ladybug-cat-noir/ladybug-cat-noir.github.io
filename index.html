@@ -685,6 +685,22 @@ body.intro-lock{overflow:hidden}
 .ak-chip{font-size:.74rem;font-weight:800;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.16rem .55rem}
 .ak-chip.soft{opacity:.72;border-style:dashed}
 @media (prefers-reduced-motion: reduce){.ak-fly .ak-bob{animation:none}.ak-spark{animation:none}}
+.ak-bar{position:sticky;top:60px;z-index:20;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:.9rem;padding:.38rem .6rem;margin-top:.35rem;box-shadow:var(--card-shadow)}
+.ak-bar-av{width:42px;height:42px;flex:none;border-radius:999px;object-fit:cover;border:2px solid var(--accent);background:var(--surface-2);animation:akBarIdle 4.8s ease-in-out infinite}
+.ak-bar-av.p{border-color:#3a3f4a;animation-delay:.7s}
+.ak-bar.thinking .ak-bar-av{animation-duration:1.7s}
+@keyframes akBarIdle{0%,100%{transform:translateY(0) scaleY(1)}44%{transform:translateY(-3px) scaleY(1)}48%{transform:translateY(-3px) scaleY(.76)}52%{transform:translateY(-3px) scaleY(1)}}
+.ak-bar-mid{flex:1;min-width:0}
+.ak-bar-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.28rem}
+.ak-bar-who{font-size:.78rem;font-weight:900;color:var(--gold);white-space:nowrap}
+.ak-bar-q{font-size:.72rem;font-weight:800;color:var(--dim);white-space:nowrap}
+.ak-play>h3{display:none}
+.ak-play .ak-bubble{padding:.55rem .75rem;margin-top:.35rem}
+.ak-play .ak-q{font-size:1rem;line-height:1.6}
+.ak-play .ak-facts{margin-top:.4rem}
+.ak-play .ak-answers{margin-top:.55rem;gap:.4rem}
+.ak-play .ak-ans{padding:.5rem .3rem}
+@media (prefers-reduced-motion: reduce){.ak-bar-av{animation:none}}
 
 /* ============ NEWSFEED: أخبار الحلقات القادمة ============ */
 .nf-meta{display:flex;align-items:center;gap:.55rem;margin-bottom:.45rem}
@@ -1325,8 +1341,8 @@ function pzHtml(){
 
 /* ============ GAME 1: BLUR GUESS — خمّن الشخصية من الصورة المشوشة ============ */
 var BG_STR={
-ar:{title:"خمّن الشخصية 🎭",sub:"صورة شخصية من ميراكيلوس مخفية وراء تشويش قوي! خمّن من هي من أول نظرة واكسب 100 نقطة، وكل ما طلبت التوضيح نقصت نقاطك. كم شخصية تقدر تعرف؟",clearer:"أوضح شوية 👁️",newChar:"شخصية جديدة 🎲",score:"نقاطي",streak:"سلسلة صح",best:"أحسن سلسلة",stagePts:"هذه المرحلة بـ {p} نقطة",correct:"صح! 🎉 كسبت {p} نقطة",wrong:"غلط! 😅 كانت: ",theAnswer:"الشخصية هي:",start:"العب"},
-en:{title:"Guess the Character 🎭",sub:"A Miraculous character hides behind a heavy blur! Guess who it is at first sight for 100 points — every clarity boost lowers the prize. How many can you name?",clearer:"A bit clearer 👁️",newChar:"New character 🎲",score:"My score",streak:"Streak",best:"Best streak",stagePts:"This stage is worth {p} points",correct:"Correct! 🎉 You won {p} points",wrong:"Wrong! 😅 It was: ",theAnswer:"The character is:",start:"Play"}};
+ar:{title:"خمّن الشخصية 🎭",sub:"صورة شخصية من ميراكيلوس مخفية وراء تشويش قوي! خمّن من هي من أول نظرة واكسب 100 نقطة — وكل تخمين غلط يوضّح الصورة شوية وينقّص النقاط. كم شخصية تقدر تعرف؟",newChar:"شخصية جديدة 🎲",score:"نقاطي",streak:"سلسلة صح",best:"أحسن سلسلة",stagePts:"هذه المرحلة بـ {p} نقطة",correct:"صح! 🎉 كسبت {p} نقطة",wrong:"غلط! 😅 كانت: ",theAnswer:"الشخصية هي:",start:"العب"},
+en:{title:"Guess the Character 🎭",sub:"A Miraculous character hides behind a heavy blur! Guess who it is at first sight for 100 points — every wrong guess clears the picture a little and lowers the prize. How many can you name?",newChar:"New character 🎲",score:"My score",streak:"Streak",best:"Best streak",stagePts:"This stage is worth {p} points",correct:"Correct! 🎉 You won {p} points",wrong:"Wrong! 😅 It was: ",theAnswer:"The character is:",start:"Play"}};
 function bgT(k){var d=BG_STR[S.lang]||BG_STR.en;var s=d[k];if(s==null)s=BG_STR.en[k];if(s==null)s=k;return s;}
 var BG_BLUR=[28,20,13,7,2],BG_PTS=[100,80,60,40,20];
 var BG={cur:null,stage:0,opts:[],over:false,won:false,score:0,streak:0,best:0,pool:null,used:{},lastImg:null};
@@ -1392,17 +1408,24 @@ function bgNew(){
  BG.opts=pzShuffle([cur].concat(others.slice(0,3)));
  bgPaint();
 }
-function bgClearer(){if(!BG.cur||BG.over||BG.stage>=BG_BLUR.length-1)return;BG.stage++;bgPaint();}
 function bgPick(i){
  if(!BG.cur||BG.over)return;
  var pick=BG.opts[i];
- BG.over=true;
  if(pick&&pick.img===BG.cur.img){
-  BG.won=true;BG.score+=BG_PTS[BG.stage];BG.streak++;if(BG.streak>BG.best)BG.best=BG.streak;
+  BG.over=true;BG.won=true;BG.score+=BG_PTS[BG.stage];BG.streak++;if(BG.streak>BG.best)BG.best=BG.streak;
+  bgSave();
+ }else if(BG.stage<BG_BLUR.length-1){
+  /* v6.1 (Baqer: the «أوضح شوية» button was a nice idea but ruined the
+     fun): the manual clearer is gone — a WRONG guess itself clears
+     the picture by one stage and the prize drops to that stage's
+     value (100/80/60/40/20). The round continues until the player
+     finds the character or misses at the final, clearest stage. */
+  BG.stage++;
  }else{
-  BG.won=false;BG.streak=0;
+  BG.over=true;BG.won=false;BG.streak=0;
+  bgSave();
  }
- bgSave();bgPaint();
+ bgPaint();
 }
 function bgHtml(){
  var h='<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(bgT("title"))+'</h3><p class="sub">'+esc(bgT("sub"))+"</p>";
@@ -1417,7 +1440,6 @@ function bgHtml(){
   h+='<p class="pz-prog" style="text-align:center;margin-top:.7rem">'+esc(bgT("stagePts").replace("{p}",String(BG_PTS[BG.stage])))+"</p>";
   h+='<div class="bg-opts">'+BG.opts.map(function(o,i){return '<button type="button" class="pz-opt" onclick="bgPick('+i+')">'+esc(bgName(o))+"</button>";}).join("")+"</div>";
   h+='<div class="bg-row">';
-  if(BG.stage<BG_BLUR.length-1)h+='<button type="button" class="mini-btn" onclick="bgClearer()">'+esc(bgT("clearer"))+"</button>";
   h+='<button type="button" class="mini-btn" onclick="bgNew()">'+esc(bgT("newChar"))+"</button></div>";
  }else{
   h+='<div class="bg-reveal"><p class="'+(BG.won?"bg-win":"bg-lose")+'">'+(BG.won?esc(bgT("correct").replace("{p}",String(BG_PTS[BG.stage]))):esc(bgT("wrong")))+'</p><p class="bg-name">'+esc(bgT("theAnswer"))+" "+esc(bgName(BG.cur))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="bgNew()">'+esc(bgT("newChar"))+"</button></div></div>";
@@ -1427,8 +1449,8 @@ function bgHtml(){
 
 /* ============ GAME 2: TIKKI & PLAGG GUESS YOU — تيكي وبلاغ يخمّنون ============ */
 var AK_STR={
-ar:{title:"تيكي وبلاغ يخمّنون 🐞🐾",intro:"فكّر بشخصية من ميراكيلوس… أي وحدة! رئيسية، جانبية، كوامي، حتى اللي ماتوا — وتيكي وبلاغ راح يخمّنونها من أسئلتهم. جاوب بصدق وشوف إذا يقدروا يمسكوك!",start:"ابدأوا التخمين ✨",qOf:"السؤال {a}",thinking:"تيكي وبلاغ يفكرون",guessIs:"خمّنّا! الشخصية هي:",isIt:"صح؟ هي هذي؟",yes:"نعم ✓",no:"لا ✗",ansYes:"نعم",ansProb:"غالباً",ansDk:"ما أعرف",ansProbNo:"غالباً لا",ansNo:"لا",winMsg:"عرفناها! 🎉 تيكي وبلاغ ما ينغلبون بسهولة… جرّب تخبّي عليهم شخصية أصعب!",topTitle:"طيب… وحدة من ذولا الثلاثة؟",none:"ولا وحدة منهم 😤",pickTitle:"زين، علّمنا: مين كنت تفكّر بيه؟",searchPh:"دوّر بالاسم…",thatWas:"كانت:",doneMsg:"المرة الجاية نمسكها أسرع! 😼",again:"العب مرة ثانية",askByT:"تيكي تسأل",askByP:"بلاغ يسأل",factsTitle:"شنو عرفنا عن شخصيتك:"},
-en:{title:"Tikki & Plagg Guess You 🐞🐾",intro:"Think of a Miraculous character… any one! Main, side, kwami, even the ones who died — and Tikki & Plagg will guess who it is from their questions. Answer honestly and see if they can catch you!",start:"Start guessing ✨",qOf:"Question {a}",thinking:"Tikki & Plagg are thinking",guessIs:"We guessed! The character is:",isIt:"Right? Is that the one?",yes:"Yes ✓",no:"No ✗",ansYes:"Yes",ansProb:"Probably",ansDk:"Don't know",ansProbNo:"Probably not",ansNo:"No",winMsg:"We got it! 🎉 Tikki & Plagg are not easy to beat… try hiding a harder character!",topTitle:"OK… one of these three?",none:"None of them 😤",pickTitle:"Fine, tell us: who were you thinking of?",searchPh:"Search by name…",thatWas:"It was:",doneMsg:"Next time we will catch it faster! 😼",again:"Play again",askByT:"Tikki asks",askByP:"Plagg asks",factsTitle:"What we know about your character:"}};
+ar:{title:"تيكي وبلاغ يخمّنون 🐞🐾",intro:"فكّر بشخصية من ميراكيلوس… أي وحدة! رئيسية، جانبية، كوامي، حتى اللي ماتوا — وتيكي وبلاغ راح يخمّنونها من أسئلتهم. جاوب بصدق وشوف إذا يقدروا يمسكوك!",start:"ابدأوا التخمين ✨",qOf:"السؤال {a}",thinking:"تيكي وبلاغ يفكرون",guessIs:"خمّنّا! الشخصية هي:",isIt:"صح؟ هي هذي؟",yes:"نعم ✓",no:"لا ✗",ansYes:"نعم",ansProb:"غالباً",ansDk:"ما أعرف",ansProbNo:"غالباً لا",ansNo:"لا",winMsg:"عرفناها! 🎉 تيكي وبلاغ ما ينغلبون بسهولة… جرّب تخبّي عليهم شخصية أصعب!",concedeTitle:"استسلمنا… ما عرفناها! 😅",concedeMsg:"حقّقنا وياك للنهاية وما قدرنا نمسكها — تيكي تعتذر منك، وبلاغ يلوم الجبن كالعادة 🧀",again:"العب مرة ثانية",askByT:"تيكي تسأل",askByP:"بلاغ يسأل",factsTitle:"شنو عرفنا عن شخصيتك:"},
+en:{title:"Tikki & Plagg Guess You 🐞🐾",intro:"Think of a Miraculous character… any one! Main, side, kwami, even the ones who died — and Tikki & Plagg will guess who it is from their questions. Answer honestly and see if they can catch you!",start:"Start guessing ✨",qOf:"Question {a}",thinking:"Tikki & Plagg are thinking",guessIs:"We guessed! The character is:",isIt:"Right? Is that the one?",yes:"Yes ✓",no:"No ✗",ansYes:"Yes",ansProb:"Probably",ansDk:"Don't know",ansProbNo:"Probably not",ansNo:"No",winMsg:"We got it! 🎉 Tikki & Plagg are not easy to beat… try hiding a harder character!",concedeTitle:"We give up… we couldn't find them! 😅",concedeMsg:"We investigated with you to the very end and still couldn't catch them — Tikki is sorry, and Plagg blames the cheese, as usual 🧀",again:"Play again",askByT:"Tikki asks",askByP:"Plagg asks",factsTitle:"What we know about your character:"}};
 function akT(k){var d=AK_STR[S.lang]||AK_STR.en;var s=d[k];if(s==null)s=AK_STR.en[k];if(s==null)s=k;return s;}
 
 /*AK-ENGINE-START*/
@@ -2207,7 +2229,7 @@ var AK_LINES={
         plagg:{ar:["بسّك تمثيل، عرفتها! شوف بنفسك 😼","هذي هي، وأنا واثق مثل ثقتي بالجبن!"],en:["Enough acting, I've got it! See for yourself 😼","That's the one — as sure as cheese!"]}},
  win:{tikki:{ar:["ياي! عرفناها! 🎉 لعبك كان رائعاً أيضاً!","شفت؟ العمل الجماعي يفوز دائماً!"],en:["Yay! We got it! 🎉 You played great too!","See? Teamwork always wins!"]},
       plagg:{ar:["طبعاً عرفناها! عبقرية… وجوعانة للجبن 🧀","هاهاها! ما في شخصية تهرب من بلاغ!"],en:["Of course we got it! Genius… and hungry for cheese 🧀","Ha! No character escapes Plagg!"]}},
- lose:{tikki:{ar:["لا بأس… حتى الأبطال يتعلمون من كل جولة!","قريبة كانت! اخترها من القائمة وسنتذكّرها."],en:["It's okay… even heroes learn from every round!","So close! Pick it from the list and we'll remember it."]},
+ lose:{tikki:{ar:["لا بأس… حتى الأبطال يتعلمون من كل جولة!","ما عرفناها هالمرة… بس تعلّمنا من أجوبتك!"],en:["It's okay… even heroes learn from every round!","We missed it this time… but we learned from your answers!"]},
        plagg:{ar:["إيه؟! هذي ما انحسبت… الجبن يشتت تركيزي 😾","زين زين، فزت هالمرة… بس الجولة الجاية إلي!"],en:["What?! That one doesn't count… the cheese distracts me 😾","Fine, you win this round… next one is mine!"]}}
 };
 var AK_AI={calls:0,cap:6,seq:0,busy:false};
@@ -2319,7 +2341,7 @@ function akStageSync(){
  var st=document.getElementById("akStage");
  if(!st)return;
  st.classList.toggle("celebrate",AK.mode==="win");
- st.classList.toggle("droop",AK.mode==="pick"||AK.mode==="done");
+ st.classList.toggle("droop",AK.mode==="concede");
 }
 function akAnimGrab(){
  if(!AK_ANIM.ents)return;
@@ -2349,7 +2371,7 @@ function akAnimTick(ts){
  var dt=Math.min(60,ts-(AK_ANIM.last||ts));AK_ANIM.last=ts;
  var W=stage.clientWidth,H=stage.clientHeight;
  if(!W||!H)return;
- var state=(AK_AI.busy||AK.mode==="ask"||AK.mode==="think")?"thinking":(AK.mode==="win"?"celebrate":((AK.mode==="pick"||AK.mode==="done")?"droop":"idle"));
+ var state=(AK_AI.busy||AK.mode==="ask"||AK.mode==="think")?"thinking":(AK.mode==="win"?"celebrate":(AK.mode==="concede"?"droop":"idle"));
  AK_ANIM.state=state;
  akAnimMove(AK_ANIM.ents.tikki,stage,W,H,dt,state,ts);
  akAnimMove(AK_ANIM.ents.plagg,stage,W,H,dt,state,ts);
@@ -2412,19 +2434,28 @@ function akAnimCheese(stage,W,H,dt,state){
 
 function akName(c){return S.lang==="ar"?c.n[0]:c.n[1];}
 function akById(id){var f=AK_DB.filter(function(c){return c.id===id;});return f[0]||null;}
-function akPaint(){var w=document.getElementById("akWrap");if(w)w.innerHTML=akHtml();akAnimStart();}
+function akPaint(){
+ var w=document.getElementById("akWrap");
+ if(w){
+  w.innerHTML=akHtml();
+  /* Pin the play bar exactly under the site's sticky topbar. */
+  var bar=w.querySelector(".ak-bar");
+  if(bar){var tb=document.querySelector(".topbar");bar.style.top=((tb?tb.offsetHeight:0)+4)+"px";}
+ }
+ akAnimStart();
+}
 function akStart(){
  AK.st=akFreshState();AK.guessId=null;AK.filter="";
  AK.st.q=akPickQuestion(AK.st);
  AK_AI.calls=0;AK_AI.seq=0;AK_AI.busy=false;AK.line=null;
- if(!AK.st.q){AK.mode="top3";akPaint();return;}
+ if(!AK.st.q){AK.mode="concede";akPaint();return;}
  var by=akAltBy();
  akThinkThen(by,function(){AK.mode="ask";akPaint();akSay("intro",by,{});});
 }
 function akMakeGuess(){
  var t=akTopGuess(AK.st);
  if(t){AK.guessId=t.id;AK.mode="guess";}
- else{AK.mode="top3";}
+ else{AK.mode="concede";}
  akPaint();
 }
 function akAnswer(val){
@@ -2438,9 +2469,9 @@ function akAnswer(val){
   if(step==="guess"){
    var top=akTopGuess(st);
    if(top){AK.guessId=top.id;AK.mode="guess";akPaint();akSay("guess",by,{name:akName(top)});}
-   else{AK.mode="top3";akPaint();akSay("lose",by,{});}
+   else{AK.mode="concede";akPaint();akSay("lose",by,{});}
   }else if(step==="top3"){
-   AK.mode="top3";akPaint();akSay("lose",by,{});
+   AK.mode="concede";akPaint();akSay("lose",by,{});
   }else{
    AK.mode="ask";akPaint();
    if(st.n%3===0)akSay("react",by,{left:akPlausible(st).length});
@@ -2458,45 +2489,11 @@ function akGuessNo(){
  AK.guessId=null;
  var by=akAltBy();
  akThinkThen(by,function(){
-  if(st.n>=35){AK.mode="top3";akPaint();akSay("lose",by,{});return;}
+  if(st.n>=35){AK.mode="concede";akPaint();akSay("lose",by,{});return;}
   var nq=akPickQuestion(st);
-  if(!nq){AK.mode="top3";akPaint();akSay("lose",by,{});return;}
+  if(!nq){AK.mode="concede";akPaint();akSay("lose",by,{});return;}
   st.q=nq;AK.mode="ask";akPaint();
  });
-}
-function akTopPick(id){AK.guessId=id;AK.mode="win";akPaint();var c=akById(id);akSay("win",akAltBy(),{name:c?akName(c):""});}
-function akNoneTop(){AK.mode="pick";AK.filter="";akPaint();akSay("lose",akAltBy(),{});}
-function akPickFromList(id){AK.guessId=id;AK.mode="done";akPaint();}
-function akFilterList(v){
- AK.filter=v;
- var el=document.getElementById("akPickList");
- if(el)el.innerHTML=akPickListHtml();
-}
-function akNorm(s){
- return String(s==null?"":s).toLowerCase()
-  .replace(/[ً-ٰٟ]/g,"")
-  .replace(/ـ/g,"")
-  .replace(/[إأآ]/g,"ا")
-  .replace(/ى/g,"ي")
-  .replace(/ة/g,"ه")
-  .replace(/ؤ/g,"و")
-  .replace(/ئ/g,"ي")
-  .replace(/\s+/g," ")
-  .trim();
-}
-function akMatch(c,q){
- var nq=akNorm(q);
- if(!nq)return true;
- if(akNorm(c.n[0]).indexOf(nq)>-1)return true;
- if(akNorm(c.n[1]).indexOf(nq)>-1)return true;
- if(c.aka)for(var i=0;i<c.aka.length;i++)if(akNorm(c.aka[i]).indexOf(nq)>-1)return true;
- return false;
-}
-function akPickListHtml(){
- var q=AK.filter||"";
- var list=AK_DB.filter(function(c){return akMatch(c,q);});
- if(!list.length)return '<p class="sub">…</p>';
- return list.map(function(c){return '<button type="button" class="pz-opt" onclick="akPickFromList(\''+c.id+'\')">'+esc(akName(c))+"</button>";}).join("");
 }
 function akStageHtml(cls){
  var tk=pzChar("tikki"),pg=pzChar("plagg");
@@ -2505,6 +2502,24 @@ function akStageHtml(cls){
   +'<span class="ak-cheese" id="akCheese" aria-hidden="true">🧀</span>'
   +'<div class="ak-fly" id="akFlyT"><div class="ak-flip"><div class="ak-bob"><img src="'+esc(tImg)+'" alt="Tikki"/><span class="ak-kname">'+(S.lang==="ar"?"تيكي":"Tikki")+'</span></div></div></div>'
   +'<div class="ak-fly" id="akFlyP"><div class="ak-flip"><div class="ak-bob d2"><img src="'+esc(pImg)+'" alt="Plagg"/><span class="ak-kname">'+(S.lang==="ar"?"بلاغ":"Plagg")+'</span></div></div></div></div>';
+}
+/* Compact sticky kwami bar for active play (ask/think): the big
+   free-flight stage is gone during questions, so Tikki & Plagg stay
+   seated in this bar — avatars, speaker name, question counter and
+   progress — pinned under the site topbar (akPaint sets its exact
+   top offset). Idle bob + blink run on CSS; the wander animation
+   only exists on the intro/guess/win/concede stage. */
+function akBarHtml(){
+ var tk=pzChar("tikki"),pg=pzChar("plagg");
+ var tImg=tk?tk.image:"assets/img-0179.webp",pImg=pg?pg.image:"assets/img-0180.webp";
+ var who="";
+ if(AK.mode==="ask"&&AK.st){var q=AK_QS.filter(function(x){return x.a===AK.st.q;})[0];if(q)who=q.by==="tikki"?akT("askByT"):akT("askByP");}
+ else if(AK.mode==="think"){who=AK.thinkBy==="tikki"?akT("askByT"):akT("askByP");}
+ var qn=AK.st?AK.st.n+1:1;
+ var pct=AK.st?Math.min(100,Math.round(AK.st.n/35*100)):0;
+ return '<div class="ak-bar'+(AK.mode==="think"?" thinking":"")+'"><img class="ak-bar-av" src="'+esc(tImg)+'" alt="Tikki"/><img class="ak-bar-av p" src="'+esc(pImg)+'" alt="Plagg"/>'
+  +'<div class="ak-bar-mid"><div class="ak-bar-top"><span class="ak-bar-who">'+esc(who)+'</span><span class="ak-bar-q">'+esc(akT("qOf").replace("{a}",String(qn)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+'</span></div>'
+  +'<div class="pz-bar"><i style="width:'+pct+'%"></i></div></div></div>';
 }
 function akFactsHtml(){
  if(!AK.st)return "";
@@ -2525,7 +2540,7 @@ function akCardHtml(c){
  return '<div class="ak-namecard">'+esc(akName(c))+"</div>";
 }
 function akHtml(){
- var h='<div class="pz-card card-pro"><h3 class="sec-title" style="font-size:1.15rem">'+esc(akT("title"))+"</h3>";
+ var h='<div class="pz-card card-pro'+((AK.mode==="ask"||AK.mode==="think")?" ak-play":"")+'"><h3 class="sec-title" style="font-size:1.15rem">'+esc(akT("title"))+"</h3>";
  if(AK.mode==="intro"){
   h+=akStageHtml("");
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
@@ -2534,14 +2549,11 @@ function akHtml(){
  }
  if(AK.mode==="ask"){
   var q=AK_QS.filter(function(x){return x.a===(AK.st?AK.st.q:null);})[0];
-  var pct=Math.min(100,Math.round(AK.st.n/35*100));
-  h+=akStageHtml("thinking");
+  h+=akBarHtml();
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
-  h+='<p class="pz-prog">'+esc(akT("qOf").replace("{a}",String(AK.st.n+1)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+"</p>";
-  h+='<div class="pz-bar"><i style="width:'+pct+'%"></i></div>';
   h+=akFactsHtml();
   if(q){
-   h+='<div class="ak-bubble"><p class="ak-who">'+esc(q.by==="tikki"?akT("askByT"):akT("askByP"))+'</p><p class="ak-q">'+esc(S.lang==="ar"?q.q.ar:q.q.en)+"</p></div>";
+   h+='<div class="ak-bubble"><p class="ak-q">'+esc(S.lang==="ar"?q.q.ar:q.q.en)+"</p></div>";
    h+='<div class="ak-answers">'
     +'<button type="button" class="ak-ans" onclick="akAnswer(1)">'+esc(akT("ansYes"))+"</button>"
     +'<button type="button" class="ak-ans" onclick="akAnswer(0.5)">'+esc(akT("ansProb"))+"</button>"
@@ -2560,9 +2572,8 @@ function akHtml(){
   return h+"</div>";
  }
  if(AK.mode==="think"){
-  h+=akStageHtml("thinking");
+  h+=akBarHtml();
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+'</div>';
-  h+='<p class="pz-prog">'+esc(akT("qOf").replace("{a}",String(AK.st?AK.st.n+1:1)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+"</p>";
   h+=akFactsHtml();
   return h+"</div>";
  }
@@ -2573,26 +2584,10 @@ function akHtml(){
   h+='<div class="ak-guess">'+akCardHtml(w2)+'<p class="ak-gname">'+esc(akName(w2))+'</p><p class="bg-win">'+esc(akT("winMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
   return h+"</div>";
  }
- if(AK.mode==="top3"){
-  var top=akTop3(AK.st);
-  h+=akStageHtml("thinking");
-  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
-  h+='<p class="ak-q" style="margin-top:.6rem">'+esc(akT("topTitle"))+'</p><div class="pz-opts" style="margin-top:.7rem">'
-   +top.map(function(r){return '<button type="button" class="pz-opt" onclick="akTopPick(\''+r.c.id+'\')">'+esc(akName(r.c))+"</button>";}).join("")
-   +'<button type="button" class="pz-opt" onclick="akNoneTop()">'+esc(akT("none"))+"</button></div>";
-  return h+"</div>";
- }
- if(AK.mode==="pick"){
+ if(AK.mode==="concede"){
   h+=akStageHtml("");
   h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
-  h+='<p class="ak-q" style="margin-top:.6rem">'+esc(akT("pickTitle"))+'</p><input type="text" class="field ak-search" placeholder="'+esc(akT("searchPh"))+'" oninput="akFilterList(this.value)"/><div class="ak-pick-list" id="akPickList">'+akPickListHtml()+"</div>";
-  return h+"</div>";
- }
- if(AK.mode==="done"){
-  var d2=akById(AK.guessId);
-  h+=akStageHtml("happy");
-  h+='<div class="ak-bubble ak-say" id="akLine">'+akLineHtml()+"</div>";
-  h+='<div class="ak-guess">'+akCardHtml(d2)+'<p class="ak-gname">'+esc(akT("thatWas"))+" "+esc(akName(d2))+'</p><p class="sub">'+esc(akT("doneMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
+  h+='<div class="ak-guess"><p class="ak-q">'+esc(akT("concedeTitle"))+'</p><p class="sub">'+esc(akT("concedeMsg"))+'</p><div class="bg-row"><button type="button" class="post-btn" onclick="akStart()">'+esc(akT("again"))+"</button></div></div>";
   return h+"</div>";
  }
  return h+"</div>";
