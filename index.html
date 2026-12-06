@@ -637,30 +637,26 @@ body.intro-lock{overflow:hidden}
 .bg-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:.9rem;align-items:center}
 
 /* ============ GAME 2: TIKKI & PLAGG GUESS (تيكي وبلاغ يخمّنون) ============ */
-.ak-stage{position:relative;height:168px;margin-top:.4rem;overflow:hidden}
-.ak-fly{position:absolute;left:0;top:0;width:96px;text-align:center;will-change:transform;pointer-events:none;z-index:2}
-.ak-fly .ak-flip{display:block;transition:transform .3s ease}
+/* v6.3: Tikki & Plagg are LIVE flying characters — full-body glow renders
+   (the screen-blend is baked into the asset alpha, so no black boxes and
+   no blend-mode flattening inside the 3D scene) in a CSS-3D perspective
+   scene: heading turns are real rotateY flips, banking is rotateZ from
+   turn rate, climb lean is rotateX, depth is translateZ under the
+   container's perspective, sparkle trails are canvas particles, and a
+   soft elliptical floor shadow tracks each kwami's height and depth. */
+.ak-stage{position:relative;height:200px;margin-top:.4rem;overflow:hidden;border-radius:1rem;border:1px solid var(--border);background:radial-gradient(130% 140% at 50% -10%,#262c4e 0%,#161a30 52%,#0a0c18 100%);perspective:480px}
+.ak-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ak-fly{position:absolute;left:0;top:0;width:118px;text-align:center;will-change:transform;pointer-events:none;z-index:2;transform-style:preserve-3d}
+.ak-fly .ak-flip3d{display:block;will-change:transform;transform-style:preserve-3d}
 .ak-fly .ak-bob{display:block;animation:akBob 2.6s ease-in-out infinite}
 .ak-fly.plagg .ak-bob{animation-duration:3.2s;animation-delay:.5s}
-.ak-fly img{width:84px;height:84px;object-fit:cover;border-radius:999px;border:3px solid var(--border);box-shadow:var(--card-shadow);background:var(--surface-2);transition:transform .08s ease}
-.ak-fly.tikki img{border-color:var(--accent)}
-.ak-fly.plagg img{border-color:#3a3f4a}
-.ak-fly.blink img{transform:scaleY(.78)}
-.ak-fly .ak-kname{display:block;margin-top:.2rem;font-size:.78rem;font-weight:900;color:var(--dim)}
-.ak-fly.spin .ak-flip{animation:akSpin .7s ease-in-out}
-.ak-fly.shake .ak-flip{animation:akShake .4s ease-in-out}
-.ak-fly.yum .ak-bob{animation:akYum .3s ease-in-out 2}
+.ak-fly img{height:100px;width:auto;max-width:118px;pointer-events:none}
+.ak-fly .ak-kname{display:block;margin-top:.1rem;font-size:.78rem;font-weight:900;color:#cfd6ff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.ak-fly.nod .ak-bob{animation:akNod .45s ease-in-out}
 @keyframes akBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes akSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-@keyframes akShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@keyframes akYum{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
-.ak-stage.droop .ak-fly{filter:saturate(.65) brightness(.94)}
-.ak-spark{position:absolute;width:7px;height:7px;border-radius:999px;background:var(--gold);opacity:.85;animation:akSpark 2.4s ease-in-out infinite;z-index:1}
-.ak-spark.s1{top:16px;left:47%}
-.ak-spark.s2{top:64px;left:52%;animation-delay:.7s;background:var(--accent-2)}
-.ak-spark.s3{top:34px;left:57%;animation-delay:1.3s}
-.ak-stage.celebrate .ak-spark{animation-duration:.65s}
-@keyframes akSpark{0%,100%{transform:translateY(0) scale(.7);opacity:.35}50%{transform:translateY(-10px) scale(1.15);opacity:.95}}
+@keyframes akNod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px) scale(1.05)}70%{transform:translateY(-3px)}}
+.ak-stage.droop .ak-fly{filter:saturate(.6) brightness(.9)}
+.ak-kshadow{position:absolute;left:0;top:0;height:16px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(2,4,12,.55) 0%,rgba(2,4,12,0) 68%);filter:blur(2px);pointer-events:none;z-index:1;will-change:transform,opacity}
 .ak-cheese{position:absolute;left:0;top:0;font-size:30px;line-height:1;transition:opacity .35s ease;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 .ak-say{min-height:3.4rem}
 .ak-say:empty{display:none}
@@ -684,7 +680,7 @@ body.intro-lock{overflow:hidden}
 .ak-facts-t{font-size:.78rem;font-weight:900;color:var(--gold)}
 .ak-chip{font-size:.74rem;font-weight:800;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.16rem .55rem}
 .ak-chip.soft{opacity:.72;border-style:dashed}
-@media (prefers-reduced-motion: reduce){.ak-fly .ak-bob{animation:none}.ak-spark{animation:none}}
+@media (prefers-reduced-motion: reduce){.ak-fly .ak-bob{animation:none}}
 /* v6.2 play view (ask/think): a self-contained, IN-FLOW flex column
    inside the game card, bounded to the visible viewport — height is
    100dvh minus the site topbar, the fixed bottom dock and the card's
@@ -696,15 +692,21 @@ body.intro-lock{overflow:hidden}
    the answers wrapper may scroll internally on very short screens. */
 .ak-play-view{display:flex;flex-direction:column;height:calc(100vh - var(--ak-top,72px) - var(--ak-dock,96px) - 2.8rem);height:calc(100dvh - var(--ak-top,72px) - var(--ak-dock,96px) - 2.8rem);min-height:330px}
 .pz-card.ak-play{margin-top:.1rem;padding:.5rem .75rem .55rem}
-.ak-bar{flex:none;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:.9rem;padding:.32rem .6rem;box-shadow:var(--card-shadow)}
-.ak-bar-av{width:42px;height:42px;flex:none;border-radius:999px;object-fit:cover;border:2px solid var(--accent);background:var(--surface-2);animation:akBarIdle 4.8s ease-in-out infinite}
-.ak-bar-av.p{border-color:#3a3f4a;animation-delay:.7s}
-.ak-bar.thinking .ak-bar-av{animation-duration:1.7s}
-@keyframes akBarIdle{0%,100%{transform:translateY(0) scaleY(1)}44%{transform:translateY(-3px) scaleY(1)}48%{transform:translateY(-3px) scaleY(.76)}52%{transform:translateY(-3px) scaleY(1)}}
-.ak-bar-mid{flex:1;min-width:0}
-.ak-bar-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.28rem}
-.ak-bar-who{font-size:.78rem;font-weight:900;color:var(--gold);white-space:nowrap;flex:none}
-.ak-bar-q{font-size:.72rem;font-weight:800;color:var(--dim);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* v6.3 sky bar: during play the kwamis live in this bounded sky strip at
+   the top of the play view — the same kind of perspective scene as the
+   stage, with the speaker/counter info overlaid on a scrim at its bottom
+   edge and the progress as a hairline under it. The flight zone IS this
+   strip: a kwami can never reach the question card or the answers. */
+.ak-skybar{flex:none;position:relative;height:74px;border-radius:.9rem;overflow:hidden;border:1px solid var(--border);background:radial-gradient(130% 150% at 50% -20%,#262c4e 0%,#151830 55%,#0a0c18 100%);perspective:360px;box-shadow:var(--card-shadow)}
+.ak-skybar .ak-fly{width:54px}
+.ak-skybar .ak-fly img{height:44px;max-width:54px}
+.ak-skybar .ak-fly .ak-kname{display:none}
+.ak-skybar .ak-kshadow{height:9px}
+.ak-sky-info{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.34rem .6rem .32rem;background:linear-gradient(to top,rgba(5,6,14,.85) 30%,rgba(5,6,14,0));pointer-events:none}
+.ak-sky-prog{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(255,255,255,.10)}
+.ak-sky-prog i{display:block;height:100%;background:var(--gold);border-radius:0 3px 3px 0;transition:width .3s ease}
+.ak-bar-who{font-size:.78rem;font-weight:900;color:var(--gold);white-space:nowrap;flex:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.ak-bar-q{font-size:.72rem;font-weight:800;color:#dfe4ff;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .ak-play-view .ak-say{flex:none;min-height:0}
 .ak-play-view .ak-facts{flex:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:.15rem;scrollbar-width:none;margin-top:.45rem}
 .ak-play-view .ak-facts::-webkit-scrollbar{display:none}
@@ -717,7 +719,7 @@ body.intro-lock{overflow:hidden}
 .ak-play>h3{display:none}
 .ak-play .ak-bubble{padding:.48rem .75rem;margin-top:.32rem}
 .ak-play .ak-q{font-size:1rem;line-height:1.6}
-@media (prefers-reduced-motion: reduce){.ak-bar-av{animation:none}}
+@media (prefers-reduced-motion: reduce){.ak-skybar .ak-bob{animation:none}}
 
 /* ============ NEWSFEED: أخبار الحلقات القادمة ============ */
 .nf-meta{display:flex;align-items:center;gap:.55rem;margin-bottom:.45rem}
@@ -2342,18 +2344,35 @@ function akSay(moment,by,ctx){
   akLinePaint();
  }
 }
+/* ---- v6.3 LIVE FLIGHT: Tikki & Plagg as full-body flying characters in a
+   CSS-3D perspective scene. The outer .ak-fly wrapper carries position +
+   depth (translate3d with a real translateZ under the container's
+   perspective, so near kwamis genuinely loom larger); the inner
+   .ak-flip3d carries the 3D body language: heading flips (a rotateY tween,
+   ~450ms ease-in-out, so a kwami visibly TURNS AROUND in 3D instead of
+   sliding mirrored), banking (rotateZ from smoothed turn rate), climb
+   lean (rotateX from vertical speed), and reaction tweens — approving
+   rotateY spins, celebration barrel rolls (rotateX full turns), and a
+   rotateY head-shake wiggle. Sparkle trails are particles on a canvas
+   (pink = Tikki, green = Plagg); a soft elliptical floor shadow tracks
+   each kwami's x and scales/fades with its height and depth. The flight
+   container is the stage (intro/guess/win/concede) or the sky bar
+   (ask/think): during play the kwamis are physically confined to the sky
+   strip and can never cross the question card or the answer buttons. */
+var AK_TIKI_IMG="assets/kwami-tikki-fly.webp",AK_PLAGG_IMG="assets/kwami-plagg-fly.webp";
+var AK_ANIM={started:false,visible:true,last:0,ents:null,cheese:null,nextCheese:11000,reduced:false,obsEl:null,state:"idle",parts:[],cv:null,ctx:null};
+function akAnimMake(side,fx,fy){return {side:side,fx:fx,fy:fy,x:0,y:0,z:-20,tx:0,ty:0,tz:-20,placed:false,wait:0,vx:0,vy:0,bank:0,lean:0,face:0,faceFrom:0,faceTo:0,faceT:1,tw:[],el:null,inner:null,shadow:null};}
+function akEaseIO(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+function akEaseOut(t){return 1-Math.pow(1-t,3);}
+function akTween(e,kind,deg,dur){e.tw.push({kind:kind,deg:deg,start:performance.now(),dur:dur});}
 function akReactAnim(by,val){
  var e=AK_ANIM.ents?AK_ANIM.ents[by]:null;
- if(!e||!e.el)return;
- var cls=val>0?"yum":(val<0?"shake":null);
- if(!cls)return;
- e.el.classList.remove("yum");e.el.classList.remove("shake");
- void e.el.offsetWidth;
- e.el.classList.add(cls);
+ if(!e||!e.el||AK_ANIM.reduced)return;
+ if(val===1){akTween(e,"ry",360,680);akBurst(e,10);}
+ else if(val===0.5){e.el.classList.remove("nod");void e.el.offsetWidth;e.el.classList.add("nod");}
+ else if(val<0){akTween(e,"wig",val===-1?20:13,430);}
 }
-/* ---- autonomous flight stage: Tikki & Plagg wander, blink, chase cheese ---- */
-var AK_ANIM={started:false,visible:true,last:0,ents:null,cheese:null,nextCheese:11000,reduced:false,obsEl:null,state:"idle"};
-function akAnimMake(side,fx,fy){return {side:side,fx:fx,fy:fy,x:0,y:0,tx:0,ty:0,placed:false,wait:0,tilt:0,blink:1400+Math.random()*2600,el:null,flip:null};}
+function akFlightBox(){return document.getElementById("akStage")||document.getElementById("akSky");}
 function akStageSync(){
  var st=document.getElementById("akStage");
  if(!st)return;
@@ -2362,44 +2381,71 @@ function akStageSync(){
 }
 function akAnimGrab(){
  if(!AK_ANIM.ents)return;
+ var box=akFlightBox();
  var t=document.getElementById("akFlyT"),p=document.getElementById("akFlyP");
- if(t){AK_ANIM.ents.tikki.el=t;AK_ANIM.ents.tikki.flip=t.querySelector(".ak-flip");}
- if(p){AK_ANIM.ents.plagg.el=p;AK_ANIM.ents.plagg.flip=p.querySelector(".ak-flip");}
- var st=document.getElementById("akStage");
- if(st&&"IntersectionObserver" in window&&AK_ANIM.obsEl!==st){
-  AK_ANIM.obsEl=st;
-  new IntersectionObserver(function(es){AK_ANIM.visible=es[0].isIntersecting;},{threshold:0.03}).observe(st);
+ if(t){AK_ANIM.ents.tikki.el=t;AK_ANIM.ents.tikki.inner=t.querySelector(".ak-flip3d");AK_ANIM.ents.tikki.shadow=document.getElementById("akShT");}
+ if(p){AK_ANIM.ents.plagg.el=p;AK_ANIM.ents.plagg.inner=p.querySelector(".ak-flip3d");AK_ANIM.ents.plagg.shadow=document.getElementById("akShP");}
+ AK_ANIM.cv=box?box.querySelector(".ak-trail"):null;
+ AK_ANIM.ctx=AK_ANIM.cv?AK_ANIM.cv.getContext("2d"):null;
+ if(box&&"IntersectionObserver" in window&&AK_ANIM.obsEl!==box){
+  AK_ANIM.obsEl=box;
+  new IntersectionObserver(function(es){AK_ANIM.visible=es[0].isIntersecting;},{threshold:0.03}).observe(box);
  }
 }
 function akAnimStart(){
  akStageSync();
  if(!AK_ANIM.ents){
   AK_ANIM.reduced=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-  AK_ANIM.ents={tikki:akAnimMake("tikki",0.05,0.10),plagg:akAnimMake("plagg",0.74,0.10)};
+  AK_ANIM.ents={tikki:akAnimMake("tikki",0.06,0.08),plagg:akAnimMake("plagg",0.72,0.08)};
  }
  akAnimGrab();
  if(!AK_ANIM.started){AK_ANIM.started=true;requestAnimationFrame(akAnimTick);}
 }
+function akBurst(e,n){
+ if(AK_ANIM.reduced||!e||!e.el)return;
+ var box=akFlightBox();
+ var cx=e.placed?e.x+e.el.offsetWidth/2:(box?box.clientWidth/2:60);
+ var cy=e.placed?e.y+e.el.offsetHeight/2:(box?box.clientHeight/2:40);
+ var col=e.side==="tikki"?"255,93,162":"125,255,106";
+ for(var i=0;i<(n||22);i++){
+  var a=Math.random()*Math.PI*2,sp=0.4+Math.random()*1.6;
+  AK_ANIM.parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.3,life:1,decay:0.012+Math.random()*0.014,size:1.2+Math.random()*2.2,col:Math.random()<0.25?"255,205,80":col,star:false});
+ }
+}
+function akDartCenter(){
+ if(!AK_ANIM.ents)return;
+ var box=akFlightBox();if(!box)return;
+ var W=box.clientWidth,H=box.clientHeight;
+ ["tikki","plagg"].forEach(function(k,i){
+  var e=AK_ANIM.ents[k];if(!e||!e.el)return;
+  e.tx=W*(i?0.56:0.30);e.ty=Math.max(0,H*0.14);e.tz=55;e.wait=1500;
+  if(!AK_ANIM.reduced)akTween(e,"ry",360,720);
+ });
+}
 function akAnimTick(ts){
  requestAnimationFrame(akAnimTick);
  if(!AK_ANIM.ents)return;
- var stage=document.getElementById("akStage");
- if(!stage||document.hidden||!AK_ANIM.visible)return;
+ var box=akFlightBox();
+ if(!box||document.hidden||!AK_ANIM.visible)return;
  var dt=Math.min(60,ts-(AK_ANIM.last||ts));AK_ANIM.last=ts;
- var W=stage.clientWidth,H=stage.clientHeight;
+ var W=box.clientWidth,H=box.clientHeight;
  if(!W||!H)return;
- var state=(AK_AI.busy||AK.mode==="ask"||AK.mode==="think")?"thinking":(AK.mode==="win"?"celebrate":(AK.mode==="concede"?"droop":"idle"));
+ var state=(AK_AI.busy||AK.mode==="ask"||AK.mode==="think")?"thinking":(AK.mode==="win"?"celebrate":(AK.mode==="concede"?"droop":(AK.mode==="guess"?"guess":"idle")));
  AK_ANIM.state=state;
- akAnimMove(AK_ANIM.ents.tikki,stage,W,H,dt,state,ts);
- akAnimMove(AK_ANIM.ents.plagg,stage,W,H,dt,state,ts);
- akAnimCheese(stage,W,H,dt,state);
+ akAnimMove(AK_ANIM.ents.tikki,box,W,H,dt,state,ts);
+ akAnimMove(AK_ANIM.ents.plagg,box,W,H,dt,state,ts);
+ akAnimCheese(box,W,H,dt,state);
+ akAnimTrail(box,W,H,dt,state);
 }
-function akAnimMove(e,stage,W,H,dt,state,ts){
- if(!e.el||!stage.contains(e.el))return;
- var maxX=Math.max(0,W-100),maxY=Math.max(0,H-106);
+function akAnimMove(e,box,W,H,dt,state,ts){
+ if(!e.el||!box.contains(e.el))return;
+ var ew=e.el.offsetWidth||100,eh=e.el.offsetHeight||100;
+ var maxX=Math.max(0,W-ew),maxY=Math.max(0,H-eh);
  if(!e.placed){e.x=e.fx*maxX;e.y=e.fy*maxY;e.tx=e.x;e.ty=e.y;e.placed=true;}
+ if(e.x>maxX)e.x=maxX;if(e.y>maxY)e.y=maxY;if(e.x<0)e.x=0;if(e.y<0)e.y=0;
  if(AK_ANIM.reduced){
-  e.el.style.transform="translate("+e.x+"px,"+e.y+"px)";
+  e.el.style.transform="translate3d("+e.x+"px,"+e.y+"px,0px)";
+  if(e.shadow)e.shadow.style.opacity="0";
   return;
  }
  e.wait-=dt;
@@ -2408,25 +2454,82 @@ function akAnimMove(e,stage,W,H,dt,state,ts){
   if(e.wait<=0){
    e.wait=450+Math.random()*1300;
    var nx,ny;
-   if(state==="thinking"){nx=W*(e.side==="tikki"?0.27:0.50)+(Math.random()*36-18);ny=4+Math.random()*16;}
-   else if(state==="celebrate"){nx=Math.random()*maxX;ny=Math.random()*maxY*0.65;}
-   else if(state==="droop"){nx=Math.random()*maxX;ny=maxY*(0.72+Math.random()*0.22);}
-   else{nx=Math.random()*maxX;ny=Math.random()*maxY*0.78;}
+   if(state==="thinking"){nx=W*(e.side==="tikki"?0.16:0.62)+(Math.random()*40-20);ny=Math.random()*Math.max(4,maxY*0.4);}
+   else if(state==="celebrate"){nx=Math.random()*maxX;ny=Math.random()*maxY*0.7;if(Math.random()<0.30)akTween(e,"rx",360,760);}
+   else if(state==="droop"){nx=Math.random()*maxX;ny=maxY*(0.74+Math.random()*0.2);}
+   else if(state==="guess"){nx=W*(e.side==="tikki"?0.30:0.56);ny=Math.max(0,H*0.14);}
+   else{nx=Math.random()*maxX;ny=Math.random()*maxY*0.8;}
    e.tx=Math.max(0,Math.min(maxX,nx));e.ty=Math.max(0,Math.min(maxY,ny));
-   if(Math.random()<0.14&&state!=="droop"){e.el.classList.remove("spin");void e.el.offsetWidth;e.el.classList.add("spin");}
+   e.tz=-100+Math.random()*180;
+   if(Math.random()<0.12&&state!=="droop")akTween(e,"ry",360,700);
   }
  }else{
-  var k=Math.min(1,dt*(state==="celebrate"?0.0034:(state==="thinking"?0.0022:(state==="droop"?0.0009:0.0015))));
+  var k=Math.min(1,dt*(state==="celebrate"?0.0034:(state==="thinking"?0.0024:(state==="droop"?0.0009:0.0016))));
+  var ox=e.x,oy=e.y;
   e.x+=dx*k;e.y+=dy*k;
-  if(e.flip&&dx<-2)e.flip.style.transform="scaleX(-1)";
-  else if(e.flip&&dx>2)e.flip.style.transform="scaleX(1)";
+  var ivx=(e.x-ox)/Math.max(1,dt),ivy=(e.y-oy)/Math.max(1,dt);
+  e.vx+=(ivx-e.vx)*0.12;e.vy+=(ivy-e.vy)*0.12;
  }
- e.tilt=state==="droop"?13:(state==="thinking"?-5:Math.sin(ts/900+(e.side==="tikki"?0:2))*3);
- e.blink-=dt;
- if(e.blink<=0){e.blink=2300+Math.random()*3200;e.el.classList.add("blink");setTimeout(function(){if(e.el)e.el.classList.remove("blink");},140);}
- e.el.style.transform="translate("+e.x+"px,"+e.y+"px) rotate("+e.tilt+"deg)";
+ e.z+=(e.tz-e.z)*Math.min(1,dt*0.0011);
+ var want=(e.vx<-0.012)?180:(e.vx>0.012?0:null);
+ if(want!==null&&want!==e.faceTo&&e.faceT>=1){e.faceFrom=e.face;e.faceTo=want;e.faceT=0;}
+ if(e.faceT<1){e.faceT=Math.min(1,e.faceT+dt/450);e.face=e.faceFrom+(e.faceTo-e.faceFrom)*akEaseIO(e.faceT);}
+ var bankT=Math.max(-26,Math.min(26,-e.vx*95));
+ var leanT=Math.max(-15,Math.min(15,e.vy*60))+(state==="thinking"?Math.sin(ts/480+(e.side==="tikki"?0:2.1))*5:0);
+ if(state==="droop"){bankT=10;leanT=12;}
+ e.bank+=(bankT-e.bank)*0.08;e.lean+=(leanT-e.lean)*0.08;
+ var ry=0,rx=0,now=performance.now();
+ e.tw=e.tw.filter(function(tw){return now-tw.start<tw.dur;});
+ for(var i=0;i<e.tw.length;i++){
+  var tw=e.tw[i],pr=(now-tw.start)/tw.dur;
+  if(tw.kind==="ry")ry+=tw.deg*akEaseOut(pr);
+  else if(tw.kind==="rx")rx+=tw.deg*akEaseOut(pr);
+  else if(tw.kind==="wig")ry+=Math.sin(pr*Math.PI*3)*tw.deg*(1-pr);
+ }
+ e.el.style.transform="translate3d("+e.x+"px,"+e.y+"px,"+e.z+"px)";
+ if(e.inner)e.inner.style.transform="rotateY("+(e.face+ry)+"deg) rotateX("+(e.lean+rx)+"deg) rotateZ("+e.bank+"deg)";
+ if(e.shadow){
+  var depthF=Math.max(0,Math.min(1,(e.z+110)/200)),highF=maxY?1-(e.y/maxY):0;
+  var sw=ew*0.66*(0.6+depthF*0.45)*(1-highF*0.3);
+  e.shadow.style.width=sw+"px";
+  e.shadow.style.transform="translate("+(e.x+ew/2-sw/2)+"px,"+(H-13)+"px)";
+  e.shadow.style.opacity=(0.14+depthF*0.2+(1-highF)*0.12).toFixed(3);
+ }
+ if(state!=="droop"&&dist>26&&Math.random()<0.65){
+  AK_ANIM.parts.push({x:e.x+ew/2+(Math.random()*16-8),y:e.y+eh*0.62+(Math.random()*10-5),vx:(Math.random()-0.5)*0.14,vy:0.10+Math.random()*0.16,life:1,decay:0.016+Math.random()*0.012,size:1+Math.random()*2,col:e.side==="tikki"?"255,93,162":"125,255,106",star:Math.random()<0.3});
+ }
 }
-function akAnimCheese(stage,W,H,dt,state){
+function akAnimTrail(box,W,H,dt,state){
+ var cv=AK_ANIM.cv,ctx=AK_ANIM.ctx;
+ if(!cv||!ctx||AK_ANIM.reduced){if(ctx)ctx.clearRect(0,0,W,H);return;}
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,W,H);
+ if(box.id==="akStage"&&Math.random()<0.06&&AK_ANIM.parts.length<150){
+  AK_ANIM.parts.push({x:Math.random()*W,y:Math.random()*H*0.8,vx:0,vy:-0.02,life:0.7,decay:0.008,size:0.8+Math.random()*1.4,col:"255,230,160",star:true});
+ }
+ ctx.globalCompositeOperation="lighter";
+ for(var i=AK_ANIM.parts.length-1;i>=0;i--){
+  var p=AK_ANIM.parts[i];
+  p.life-=p.decay*(dt/16.7);
+  if(p.life<=0){AK_ANIM.parts.splice(i,1);continue;}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  var r=p.size*(0.5+p.life*0.7),a=Math.max(0,Math.min(1,p.life));
+  ctx.beginPath();
+  ctx.fillStyle="rgba("+p.col+","+(a*0.85).toFixed(3)+")";
+  ctx.arc(p.x,p.y,r,0,6.2832);
+  ctx.fill();
+  if(p.star){
+   ctx.fillStyle="rgba("+p.col+","+(a*0.5).toFixed(3)+")";
+   ctx.fillRect(p.x-r*2.4,p.y-0.6,r*4.8,1.2);
+   ctx.fillRect(p.x-0.6,p.y-r*2.4,1.2,r*4.8);
+  }
+ }
+ ctx.globalCompositeOperation="source-over";
+ if(AK_ANIM.parts.length>170)AK_ANIM.parts.splice(0,AK_ANIM.parts.length-170);
+}
+function akAnimCheese(box,W,H,dt,state){
  var el=document.getElementById("akCheese");
  if(!el)return;
  if(AK_ANIM.reduced){el.style.opacity="0";return;}
@@ -2434,17 +2537,19 @@ function akAnimCheese(stage,W,H,dt,state){
  if(!C){
   AK_ANIM.nextCheese-=dt;
   if(AK_ANIM.nextCheese<=0&&(state==="idle"||state==="thinking")&&p.el){
-   AK_ANIM.cheese={x:44+Math.random()*Math.max(10,W-88),y:54+Math.random()*Math.max(10,H-100)};
+   AK_ANIM.cheese={x:44+Math.random()*Math.max(10,W-88),y:40+Math.random()*Math.max(10,H-90)};
    el.style.transform="translate("+(AK_ANIM.cheese.x-15)+"px,"+(AK_ANIM.cheese.y-15)+"px)";
    el.style.opacity="1";
   }
   return;
  }
- p.tx=Math.max(0,Math.min(W-100,C.x-48));p.ty=Math.max(0,Math.min(H-106,C.y-42));p.wait=0;
- var dx=(p.x+48)-C.x,dy=(p.y+42)-C.y;
- if(Math.sqrt(dx*dx+dy*dy)<17){
+ var pw=p.el?p.el.offsetWidth:100,ph=p.el?p.el.offsetHeight:100;
+ p.tx=Math.max(0,Math.min(W-pw,C.x-pw/2));p.ty=Math.max(0,Math.min(H-ph,C.y-ph/2));p.wait=0;
+ var dx=(p.x+pw/2)-C.x,dy=(p.y+ph/2)-C.y;
+ if(Math.sqrt(dx*dx+dy*dy)<19){
   el.style.opacity="0";
-  if(p.el){p.el.classList.remove("yum");void p.el.offsetWidth;p.el.classList.add("yum");}
+  if(p.el){p.el.classList.remove("nod");void p.el.offsetWidth;p.el.classList.add("nod");}
+  akBurst(p,8);
   AK_ANIM.cheese=null;AK_ANIM.nextCheese=13000+Math.random()*9000;
  }
 }
@@ -2483,6 +2588,7 @@ function akMakeGuess(){
  if(t){AK.guessId=t.id;AK.mode="guess";}
  else{AK.mode="concede";}
  akPaint();
+ if(t)akDartCenter();
 }
 function akAnswer(val){
  if(AK.mode!=="ask"||!AK.st||!AK.st.q)return;
@@ -2494,7 +2600,7 @@ function akAnswer(val){
   var step=akStep(st,val);
   if(step==="guess"){
    var top=akTopGuess(st);
-   if(top){AK.guessId=top.id;AK.mode="guess";akPaint();akSay("guess",by,{name:akName(top)});}
+   if(top){AK.guessId=top.id;AK.mode="guess";akPaint();akDartCenter();akSay("guess",by,{name:akName(top)});}
    else{AK.mode="concede";akPaint();akSay("lose",by,{});}
   }else if(step==="top3"){
    AK.mode="concede";akPaint();akSay("lose",by,{});
@@ -2504,7 +2610,7 @@ function akAnswer(val){
   }
  });
 }
-function akGuessYes(){AK.mode="win";akPaint();var c=akById(AK.guessId);akSay("win",akAltBy(),{name:c?akName(c):""});}
+function akGuessYes(){AK.mode="win";akPaint();var c=akById(AK.guessId);akSay("win",akAltBy(),{name:c?akName(c):""});if(AK_ANIM.ents){akBurst(AK_ANIM.ents.tikki,24);akBurst(AK_ANIM.ents.plagg,24);}}
 function akGuessNo(){
  if(AK.mode!=="guess"||!AK.st||!AK.guessId)return;
  var st=AK.st;
@@ -2521,32 +2627,34 @@ function akGuessNo(){
   st.q=nq;AK.mode="ask";akPaint();
  });
 }
-function akStageHtml(cls){
- var tk=pzChar("tikki"),pg=pzChar("plagg");
- var tImg=tk?tk.image:"assets/img-0179.webp",pImg=pg?pg.image:"assets/img-0180.webp";
- return '<div class="ak-stage" id="akStage"><span class="ak-spark"></span><span class="ak-spark s2"></span><span class="ak-spark s3"></span>'
-  +'<span class="ak-cheese" id="akCheese" aria-hidden="true">🧀</span>'
-  +'<div class="ak-fly" id="akFlyT"><div class="ak-flip"><div class="ak-bob"><img src="'+esc(tImg)+'" alt="Tikki"/><span class="ak-kname">'+(S.lang==="ar"?"تيكي":"Tikki")+'</span></div></div></div>'
-  +'<div class="ak-fly" id="akFlyP"><div class="ak-flip"><div class="ak-bob d2"><img src="'+esc(pImg)+'" alt="Plagg"/><span class="ak-kname">'+(S.lang==="ar"?"بلاغ":"Plagg")+'</span></div></div></div></div>';
+function akFlyHtml(side){
+ var tikki=side==="tikki";
+ var nm=tikki?(S.lang==="ar"?"تيكي":"Tikki"):(S.lang==="ar"?"بلاغ":"Plagg");
+ return '<div class="ak-fly '+side+'" id="'+(tikki?"akFlyT":"akFlyP")+'"><div class="ak-flip3d"><div class="ak-bob'+(tikki?"":" d2")+'"><img src="'+(tikki?AK_TIKI_IMG:AK_PLAGG_IMG)+'" alt="'+nm+'"/><span class="ak-kname">'+nm+'</span></div></div></div>';
 }
-/* Compact kwami bar for active play (ask/think): the big free-flight
-   stage is gone during questions, so Tikki & Plagg stay seated in this
-   bar — avatars, speaker name, question counter and progress — as a
-   normal in-flow element at the top of the bounded .ak-play-view
-   (v6.2; the v6.1 sticky version broke on a real phone). Idle bob +
-   blink run on CSS; the wander animation only exists on the
-   intro/guess/win/concede stage. */
+function akStageHtml(cls){
+ return '<div class="ak-stage" id="akStage"><canvas class="ak-trail"></canvas>'
+  +'<div class="ak-kshadow" id="akShT"></div><div class="ak-kshadow" id="akShP"></div>'
+  +'<span class="ak-cheese" id="akCheese" aria-hidden="true">🧀</span>'
+  +akFlyHtml("tikki")+akFlyHtml("plagg")+"</div>";
+}
+/* Sky bar for active play (ask/think): the kwamis live as full-body
+   flying characters inside this bounded perspective strip at the top of
+   the .ak-play-view — the same live flight engine as the stage, confined
+   to the strip, with speaker/counter overlaid on a scrim. v6.2's seated
+   circular avatars are gone; the bounded in-flow layout (no sticky, no
+   page scroll) is unchanged. */
 function akBarHtml(){
- var tk=pzChar("tikki"),pg=pzChar("plagg");
- var tImg=tk?tk.image:"assets/img-0179.webp",pImg=pg?pg.image:"assets/img-0180.webp";
  var who="";
  if(AK.mode==="ask"&&AK.st){var q=AK_QS.filter(function(x){return x.a===AK.st.q;})[0];if(q)who=q.by==="tikki"?akT("askByT"):akT("askByP");}
  else if(AK.mode==="think"){who=AK.thinkBy==="tikki"?akT("askByT"):akT("askByP");}
  var qn=AK.st?AK.st.n+1:1;
  var pct=AK.st?Math.min(100,Math.round(AK.st.n/35*100)):0;
- return '<div class="ak-bar'+(AK.mode==="think"?" thinking":"")+'"><img class="ak-bar-av" src="'+esc(tImg)+'" alt="Tikki"/><img class="ak-bar-av p" src="'+esc(pImg)+'" alt="Plagg"/>'
-  +'<div class="ak-bar-mid"><div class="ak-bar-top"><span class="ak-bar-who">'+esc(who)+'</span><span class="ak-bar-q">'+esc(akT("qOf").replace("{a}",String(qn)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+'</span></div>'
-  +'<div class="pz-bar"><i style="width:'+pct+'%"></i></div></div></div>';
+ return '<div class="ak-skybar" id="akSky"><canvas class="ak-trail"></canvas>'
+  +'<div class="ak-kshadow" id="akShT"></div><div class="ak-kshadow" id="akShP"></div>'
+  +akFlyHtml("tikki")+akFlyHtml("plagg")
+  +'<div class="ak-sky-info"><span class="ak-bar-who">'+esc(who)+'</span><span class="ak-bar-q">'+esc(akT("qOf").replace("{a}",String(qn)))+' • <span class="ak-dots"><i></i><i></i><i></i></span> '+esc(akT("thinking"))+'</span></div>'
+  +'<div class="ak-sky-prog"><i style="width:'+pct+'%"></i></div></div>';
 }
 function akFactsHtml(){
  if(!AK.st)return "";
