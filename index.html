@@ -3419,7 +3419,7 @@ function loadVisitorCount(){
   if(ADM.open)paintDev();
  }).catch(function(){VIS.countLoading=false;});
 }
-function devDocId(e){return "episode-"+e.s+"-"+e.n+"-"+e.id;}
+function devDocId(e){return "episode-"+e.id;}
 function devOrig(e){
  var k=devDocId(e);
  if(!ADM.orig[k])ADM.orig[k]={img:e.img||"",sum:e.sum||"",sumAr:e.sumAr||"",off:OFFICIAL_WATCH[e.s+"-"+e.n]||""};
@@ -3437,7 +3437,7 @@ function applyOverrides(){
 function loadOverrides(){
  if(!FB.db||ADM.ovrLoaded)return;ADM.ovrLoaded=true;
  FB.db.collection("siteOverrides").get().then(function(snap){
-  snap.forEach(function(d){ADM.overrides[d.id]=d.data();});
+  snap.forEach(function(d){var m=/(\d+)$/.exec(d.id);var k=m?"episode-"+m[1]:d.id;if(!ADM.overrides[k]||d.id===k)ADM.overrides[k]=d.data();});
   applyOverrides();renderAll();
  }).catch(function(){ADM.ovrLoaded=false;});
 }
@@ -3563,7 +3563,7 @@ function devSave(){
  }
  f.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
  f.updatedBy=FB.user.email||FB.user.uid;
- ref.set(f).then(function(){ADM.overrides[docId]=f;finish(true,false);}).catch(function(){finish(false);});
+ ref.set(f,{merge:true}).then(function(){ADM.overrides[docId]=Object.assign({},ADM.overrides[docId]||{},f);finish(true,false);}).catch(function(){finish(false);});
 }
 </script>
 <script>
